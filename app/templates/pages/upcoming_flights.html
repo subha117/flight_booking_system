@@ -1,0 +1,528 @@
+{% extends "base.html" %}
+
+{% block title %}Upcoming Flights - Flight Booking{% endblock %}
+
+{% block content %}
+<div class="page-container">
+    <div class="container">
+        <div class="page-header">
+            <h1 class="page-title">Upcoming Flights</h1>
+            <p class="page-subtitle">Track your upcoming flights and get real-time updates</p>
+        </div>
+        
+        <!-- Flight Status Filter -->
+        <div class="status-filters">
+            <div class="filter-tabs">
+                <button class="filter-tab active" data-status="all">
+                    <i class="fas fa-list"></i>
+                    All Flights
+                </button>
+                <button class="filter-tab" data-status="upcoming">
+                    <i class="fas fa-plane"></i>
+                    Upcoming
+                </button>
+                <button class="filter-tab" data-status="boarding">
+                    <i class="fas fa-walking"></i>
+                    Boarding
+                </button>
+                <button class="filter-tab" data-status="departed">
+                    <i class="fas fa-plane-departure"></i>
+                    Departed
+                </button>
+                <button class="filter-tab" data-status="delayed">
+                    <i class="fas fa-clock"></i>
+                    Delayed
+                </button>
+            </div>
+        </div>
+        
+        <!-- Real-time Updates -->
+        <div class="live-updates">
+            <div class="update-indicator">
+                <i class="fas fa-sync-alt fa-spin"></i>
+                <span>Live Updates</span>
+            </div>
+            <div class="last-updated">
+                Last updated: <span id="lastUpdated">Just now</span>
+            </div>
+        </div>
+        
+        <!-- Flight Cards Container -->
+        <div class="flights-container" id="flightsContainer">
+            <!-- Loading skeleton -->
+            <div class="loading-skeleton" id="loadingSkeleton">
+                <div class="skeleton-card">
+                    <div class="skeleton-line"></div>
+                    <div class="skeleton-line"></div>
+                    <div class="skeleton-line"></div>
+                </div>
+                <div class="skeleton-card">
+                    <div class="skeleton-line"></div>
+                    <div class="skeleton-line"></div>
+                    <div class="skeleton-line"></div>
+                </div>
+            </div>
+            
+            <!-- Flight cards will be populated here -->
+        </div>
+        
+        <!-- Empty State -->
+        <div class="empty-state" id="emptyState" style="display: none;">
+            <div class="empty-icon">
+                <i class="fas fa-plane"></i>
+            </div>
+            <h3>No upcoming flights</h3>
+            <p>You don't have any upcoming flights at the moment</p>
+            <a href="{{ url_for('main.index') }}" class="btn btn-primary">
+                <i class="fas fa-search"></i>
+                Search Flights
+            </a>
+        </div>
+    </div>
+</div>
+
+<!-- Flight Card Template -->
+<template id="flightCardTemplate">
+    <div class="upcoming-flight-card" data-flight-id="">
+        <div class="flight-header">
+            <div class="airline-info">
+                <div class="airline-logo">
+                    <i class="fas fa-plane"></i>
+                </div>
+                <div class="airline-details">
+                    <div class="airline-name"></div>
+                    <div class="flight-number"></div>
+                </div>
+            </div>
+            <div class="flight-status">
+                <div class="status-badge">
+                    <i class="fas fa-circle"></i>
+                    <span class="status-text"></span>
+                </div>
+                <div class="status-time"></div>
+            </div>
+        </div>
+        
+        <div class="flight-body">
+            <div class="flight-route">
+                <div class="route-segment">
+                    <div class="time-info">
+                        <div class="departure-time"></div>
+                        <div class="departure-airport"></div>
+                        <div class="departure-terminal">Terminal <span class="terminal-number"></span></div>
+                    </div>
+                    <div class="route-details">
+                        <div class="duration"></div>
+                        <div class="route-line">
+                            <div class="route-dots">
+                                <span class="dot origin"></span>
+                                <span class="dot destination"></span>
+                            </div>
+                            <div class="route-path"></div>
+                        </div>
+                        <div class="aircraft-info"></div>
+                    </div>
+                    <div class="time-info">
+                        <div class="arrival-time"></div>
+                        <div class="arrival-airport"></div>
+                        <div class="arrival-terminal">Terminal <span class="terminal-number"></span></div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="flight-details">
+                <div class="detail-item">
+                    <i class="fas fa-calendar"></i>
+                    <span class="detail-label">Date:</span>
+                    <span class="detail-value flight-date"></span>
+                </div>
+                <div class="detail-item">
+                    <i class="fas fa-couch"></i>
+                    <span class="detail-label">Seat:</span>
+                    <span class="detail-value seat-number"></span>
+                </div>
+                <div class="detail-item">
+                    <i class="fas fa-ticket-alt"></i>
+                    <span class="detail-label">PNR:</span>
+                    <span class="detail-value pnr-number"></span>
+                </div>
+                <div class="detail-item">
+                    <i class="fas fa-gate"></i>
+                    <span class="detail-label">Gate:</span>
+                    <span class="detail-value gate-number"></span>
+                </div>
+            </div>
+        </div>
+        
+        <div class="flight-footer">
+            <div class="flight-actions">
+                <button class="btn btn-outline btn-sm view-boarding-pass">
+                    <i class="fas fa-qrcode"></i>
+                    Boarding Pass
+                </button>
+                <button class="btn btn-outline btn-sm track-flight">
+                    <i class="fas fa-map-marked-alt"></i>
+                    Track Flight
+                </button>
+                <button class="btn btn-outline btn-sm check-in">
+                    <i class="fas fa-check-circle"></i>
+                    Check-in
+                </button>
+            </div>
+            
+            <div class="flight-alerts" id="flightAlerts">
+                <!-- Alerts will be populated here -->
+            </div>
+        </div>
+    </div>
+</template>
+
+<!-- Alert Template -->
+<template id="alertTemplate">
+    <div class="flight-alert">
+        <div class="alert-icon">
+            <i class="fas fa-info-circle"></i>
+        </div>
+        <div class="alert-content">
+            <div class="alert-title"></div>
+            <div class="alert-message"></div>
+        </div>
+        <button class="alert-close">
+            <i class="fas fa-times"></i>
+        </button>
+    </div>
+</template>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        initializeUpcomingFlights();
+    });
+    
+    function initializeUpcomingFlights() {
+        loadUpcomingFlights();
+        initializeFilters();
+        initializeRealTimeUpdates();
+    }
+    
+    async function loadUpcomingFlights() {
+        const flightsContainer = document.getElementById('flightsContainer');
+        const loadingSkeleton = document.getElementById('loadingSkeleton');
+        const emptyState = document.getElementById('emptyState');
+        
+        // Show loading skeleton
+        if (loadingSkeleton) {
+            loadingSkeleton.style.display = 'block';
+        }
+        
+        try {
+            // Simulate API call - in real app, this would fetch user's upcoming flights
+            const flights = await getUpcomingFlights();
+            
+            // Hide loading skeleton
+            if (loadingSkeleton) {
+                loadingSkeleton.style.display = 'none';
+            }
+            
+            if (flights.length === 0) {
+                if (emptyState) {
+                    emptyState.style.display = 'block';
+                }
+                return;
+            }
+            
+            // Render flights
+            renderUpcomingFlights(flights);
+            
+        } catch (error) {
+            console.error('Error loading upcoming flights:', error);
+            showToast('Error loading upcoming flights', 'error');
+            
+            if (loadingSkeleton) {
+                loadingSkeleton.style.display = 'none';
+            }
+        }
+    }
+    
+    async function getUpcomingFlights() {
+        // Simulate API call with sample data
+        return new Promise((resolve) => {
+            setTimeout(() => {
+                resolve([
+                    {
+                        id: 1,
+                        flight_number: 'AA1234',
+                        airline: 'American Airlines',
+                        origin: { code: 'LAX', name: 'Los Angeles International' },
+                        destination: { code: 'JFK', name: 'John F. Kennedy International' },
+                        depart_dt: new Date(Date.now() + 2 * 60 * 60 * 1000), // 2 hours from now
+                        arrive_dt: new Date(Date.now() + 7 * 60 * 60 * 1000), // 7 hours from now
+                        duration_min: 300,
+                        aircraft: 'Boeing 737',
+                        status: 'boarding',
+                        gate: 'A12',
+                        terminal: '1',
+                        seat: '12A',
+                        pnr: 'ABC123',
+                        alerts: [
+                            { type: 'info', title: 'Boarding Started', message: 'Boarding for Group 1 has begun' },
+                            { type: 'warning', title: 'Gate Change', message: 'Gate changed from A10 to A12' }
+                        ]
+                    },
+                    {
+                        id: 2,
+                        flight_number: 'DL5678',
+                        airline: 'Delta Air Lines',
+                        origin: { code: 'JFK', name: 'John F. Kennedy International' },
+                        destination: { code: 'LAX', name: 'Los Angeles International' },
+                        depart_dt: new Date(Date.now() + 24 * 60 * 60 * 1000), // Tomorrow
+                        arrive_dt: new Date(Date.now() + 29 * 60 * 60 * 1000), // Tomorrow + 5 hours
+                        duration_min: 300,
+                        aircraft: 'Airbus A320',
+                        status: 'upcoming',
+                        gate: 'B15',
+                        terminal: '2',
+                        seat: '8C',
+                        pnr: 'DEF456',
+                        alerts: [
+                            { type: 'info', title: 'Check-in Open', message: 'Online check-in is now available' }
+                        ]
+                    },
+                    {
+                        id: 3,
+                        flight_number: 'UA9012',
+                        airline: 'United Airlines',
+                        origin: { code: 'SFO', name: 'San Francisco International' },
+                        destination: { code: 'ORD', name: 'O\'Hare International' },
+                        depart_dt: new Date(Date.now() + 3 * 24 * 60 * 60 * 1000), // 3 days from now
+                        arrive_dt: new Date(Date.now() + 3 * 24 * 60 * 60 * 1000 + 4 * 60 * 60 * 1000), // + 4 hours
+                        duration_min: 240,
+                        aircraft: 'Boeing 777',
+                        status: 'upcoming',
+                        gate: 'C8',
+                        terminal: '3',
+                        seat: '15F',
+                        pnr: 'GHI789',
+                        alerts: []
+                    }
+                ]);
+            }, 1000);
+        });
+    }
+    
+    function renderUpcomingFlights(flights) {
+        const flightsContainer = document.getElementById('flightsContainer');
+        const template = document.getElementById('flightCardTemplate');
+        
+        flightsContainer.innerHTML = '';
+        
+        flights.forEach((flight, index) => {
+            const card = template.content.cloneNode(true);
+            const flightCard = card.querySelector('.upcoming-flight-card');
+            
+            // Set flight data
+            flightCard.setAttribute('data-flight-id', flight.id);
+            
+            // Populate flight information
+            populateUpcomingFlightCard(flightCard, flight);
+            
+            // Add staggered animation
+            flightCard.style.animationDelay = `${index * 0.1}s`;
+            flightCard.classList.add('fade-in-up');
+            
+            flightsContainer.appendChild(card);
+        });
+        
+        // Add event handlers
+        addUpcomingFlightHandlers();
+    }
+    
+    function populateUpcomingFlightCard(card, flight) {
+        // Airline info
+        const airlineName = card.querySelector('.airline-name');
+        const flightNumber = card.querySelector('.flight-number');
+        if (airlineName) airlineName.textContent = flight.airline;
+        if (flightNumber) flightNumber.textContent = flight.flight_number;
+        
+        // Status
+        const statusBadge = card.querySelector('.status-badge');
+        const statusText = card.querySelector('.status-text');
+        const statusTime = card.querySelector('.status-time');
+        
+        if (statusBadge && statusText) {
+            statusBadge.className = `status-badge ${flight.status}`;
+            statusText.textContent = flight.status.charAt(0).toUpperCase() + flight.status.slice(1);
+        }
+        
+        if (statusTime) {
+            const timeUntilDeparture = getTimeUntilDeparture(flight.depart_dt);
+            statusTime.textContent = timeUntilDeparture;
+        }
+        
+        // Times
+        const departureTime = card.querySelector('.departure-time');
+        const arrivalTime = card.querySelector('.arrival-time');
+        if (departureTime) departureTime.textContent = formatTime(flight.depart_dt);
+        if (arrivalTime) arrivalTime.textContent = formatTime(flight.arrive_dt);
+        
+        // Airports
+        const departureAirport = card.querySelector('.departure-airport');
+        const arrivalAirport = card.querySelector('.arrival-airport');
+        if (departureAirport) departureAirport.textContent = flight.origin.code;
+        if (arrivalAirport) arrivalAirport.textContent = flight.destination.code;
+        
+        // Terminals
+        const departureTerminal = card.querySelector('.departure-terminal .terminal-number');
+        const arrivalTerminal = card.querySelector('.arrival-terminal .terminal-number');
+        if (departureTerminal) departureTerminal.textContent = flight.terminal;
+        if (arrivalTerminal) arrivalTerminal.textContent = flight.terminal;
+        
+        // Details
+        const flightDate = card.querySelector('.flight-date');
+        const seatNumber = card.querySelector('.seat-number');
+        const pnrNumber = card.querySelector('.pnr-number');
+        const gateNumber = card.querySelector('.gate-number');
+        
+        if (flightDate) flightDate.textContent = formatDate(flight.depart_dt);
+        if (seatNumber) seatNumber.textContent = flight.seat;
+        if (pnrNumber) pnrNumber.textContent = flight.pnr;
+        if (gateNumber) gateNumber.textContent = flight.gate;
+        
+        // Aircraft
+        const aircraftInfo = card.querySelector('.aircraft-info');
+        if (aircraftInfo) aircraftInfo.textContent = flight.aircraft;
+        
+        // Alerts
+        if (flight.alerts && flight.alerts.length > 0) {
+            renderFlightAlerts(card, flight.alerts);
+        }
+    }
+    
+    function renderFlightAlerts(card, alerts) {
+        const alertsContainer = card.querySelector('#flightAlerts');
+        const alertTemplate = document.getElementById('alertTemplate');
+        
+        if (!alertsContainer || !alertTemplate) return;
+        
+        alertsContainer.innerHTML = '';
+        
+        alerts.forEach(alert => {
+            const alertElement = alertTemplate.content.cloneNode(true);
+            const alertDiv = alertElement.querySelector('.flight-alert');
+            
+            alertDiv.classList.add(`alert-${alert.type}`);
+            alertDiv.querySelector('.alert-title').textContent = alert.title;
+            alertDiv.querySelector('.alert-message').textContent = alert.message;
+            
+            // Close button
+            alertDiv.querySelector('.alert-close').addEventListener('click', () => {
+                alertDiv.remove();
+            });
+            
+            alertsContainer.appendChild(alertElement);
+        });
+    }
+    
+    function addUpcomingFlightHandlers() {
+        document.querySelectorAll('.upcoming-flight-card').forEach(card => {
+            const boardingPassBtn = card.querySelector('.view-boarding-pass');
+            const trackFlightBtn = card.querySelector('.track-flight');
+            const checkInBtn = card.querySelector('.check-in');
+            
+            if (boardingPassBtn) {
+                boardingPassBtn.addEventListener('click', () => {
+                    const flightId = card.dataset.flightId;
+                    showBoardingPass(flightId);
+                });
+            }
+            
+            if (trackFlightBtn) {
+                trackFlightBtn.addEventListener('click', () => {
+                    const flightId = card.dataset.flightId;
+                    trackFlight(flightId);
+                });
+            }
+            
+            if (checkInBtn) {
+                checkInBtn.addEventListener('click', () => {
+                    const flightId = card.dataset.flightId;
+                    checkIn(flightId);
+                });
+            }
+        });
+    }
+    
+    function initializeFilters() {
+        document.querySelectorAll('.filter-tab').forEach(tab => {
+            tab.addEventListener('click', () => {
+                document.querySelectorAll('.filter-tab').forEach(t => t.classList.remove('active'));
+                tab.classList.add('active');
+                
+                const status = tab.dataset.status;
+                filterFlightsByStatus(status);
+            });
+        });
+    }
+    
+    function filterFlightsByStatus(status) {
+        const flights = document.querySelectorAll('.upcoming-flight-card');
+        
+        flights.forEach(flight => {
+            const flightStatus = flight.querySelector('.status-badge').classList[1]; // Get status class
+            
+            if (status === 'all' || flightStatus === status) {
+                flight.style.display = 'block';
+            } else {
+                flight.style.display = 'none';
+            }
+        });
+    }
+    
+    function initializeRealTimeUpdates() {
+        // Update every 30 seconds
+        setInterval(() => {
+            updateLastUpdatedTime();
+            // In a real app, this would fetch live updates
+        }, 30000);
+    }
+    
+    function updateLastUpdatedTime() {
+        const lastUpdated = document.getElementById('lastUpdated');
+        if (lastUpdated) {
+            lastUpdated.textContent = 'Just now';
+        }
+    }
+    
+    function getTimeUntilDeparture(departureTime) {
+        const now = new Date();
+        const departure = new Date(departureTime);
+        const diffMs = departure - now;
+        
+        if (diffMs < 0) {
+            return 'Departed';
+        }
+        
+        const diffHours = Math.floor(diffMs / (1000 * 60 * 60));
+        const diffMinutes = Math.floor((diffMs % (1000 * 60 * 60)) / (1000 * 60));
+        
+        if (diffHours > 0) {
+            return `${diffHours}h ${diffMinutes}m`;
+        } else {
+            return `${diffMinutes}m`;
+        }
+    }
+    
+    function showBoardingPass(flightId) {
+        showToast('Boarding pass feature coming soon!', 'info');
+    }
+    
+    function trackFlight(flightId) {
+        showToast('Flight tracking feature coming soon!', 'info');
+    }
+    
+    function checkIn(flightId) {
+        showToast('Check-in feature coming soon!', 'info');
+    }
+</script>
+{% endblock %}

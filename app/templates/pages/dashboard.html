@@ -1,0 +1,276 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - Flight Booking{% endblock %}
+
+{% block content %}
+<div class="page-container">
+    <div class="container">
+        <div class="dashboard-header">
+            <h1 class="page-title">My Dashboard</h1>
+            <p class="page-subtitle">Manage your bookings and travel preferences</p>
+        </div>
+        
+        <div class="dashboard-layout">
+            <!-- Quick Stats -->
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class="fas fa-plane"></i>
+                    </div>
+                    <div class="stat-content">
+                        <div class="stat-number">{{ bookings|length }}</div>
+                        <div class="stat-label">Total Bookings</div>
+                    </div>
+                </div>
+                
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class="fas fa-calendar-check"></i>
+                    </div>
+                    <div class="stat-content">
+                        <div class="stat-number">{{ bookings|selectattr('status', 'equalto', 'CONFIRMED')|list|length }}</div>
+                        <div class="stat-label">Confirmed</div>
+                    </div>
+                </div>
+                
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class="fas fa-clock"></i>
+                    </div>
+                    <div class="stat-content">
+                        <div class="stat-number">{{ bookings|selectattr('status', 'equalto', 'PENDING')|list|length }}</div>
+                        <div class="stat-label">Pending</div>
+                    </div>
+                </div>
+                
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class="fas fa-dollar-sign"></i>
+                    </div>
+                    <div class="stat-content">
+                        <div class="stat-number">${{ "%.0f"|format(bookings|sum(attribute='total_price')) }}</div>
+                        <div class="stat-label">Total Spent</div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Quick Actions -->
+            <div class="quick-actions">
+                <h2>Quick Actions</h2>
+                <div class="actions-grid">
+                    <a href="{{ url_for('main.index') }}" class="action-card">
+                        <div class="action-icon">
+                            <i class="fas fa-search"></i>
+                        </div>
+                        <div class="action-content">
+                            <h3>Search Flights</h3>
+                            <p>Find and book your next flight</p>
+                        </div>
+                    </a>
+                    
+                    <a href="{{ url_for('main.profile') }}" class="action-card">
+                        <div class="action-icon">
+                            <i class="fas fa-user-edit"></i>
+                        </div>
+                        <div class="action-content">
+                            <h3>Update Profile</h3>
+                            <p>Manage your personal information</p>
+                        </div>
+                    </a>
+                    
+                    <button class="action-card" onclick="showBookingSearch()">
+                        <div class="action-icon">
+                            <i class="fas fa-search"></i>
+                        </div>
+                        <div class="action-content">
+                            <h3>Find Booking</h3>
+                            <p>Search by PNR or email</p>
+                        </div>
+                    </button>
+                </div>
+            </div>
+            
+            <!-- Recent Bookings -->
+            <div class="recent-bookings">
+                <div class="section-header">
+                    <h2>Recent Bookings</h2>
+                    <a href="#" class="view-all-link">View All</a>
+                </div>
+                
+                {% if bookings %}
+                <div class="bookings-list">
+                    {% for booking in bookings[:5] %}
+                    <div class="booking-card">
+                        <div class="booking-header">
+                            <div class="booking-info">
+                                <div class="pnr-info">
+                                    <span class="pnr-label">PNR:</span>
+                                    <span class="pnr-number">{{ booking.pnr }}</span>
+                                </div>
+                                <div class="booking-date">
+                                    <i class="fas fa-calendar"></i>
+                                    <span>{{ booking.created_at.strftime('%b %d, %Y') }}</span>
+                                </div>
+                            </div>
+                            <div class="booking-status">
+                                <div class="status-badge {{ booking.status.lower() }}">
+                                    <i class="fas fa-{{ 'check' if booking.status == 'CONFIRMED' else 'clock' if booking.status == 'PENDING' else 'times' }}"></i>
+                                    <span>{{ booking.status }}</span>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="booking-body">
+                            {% for booking_flight in booking.booking_flights %}
+                            <div class="flight-info">
+                                <div class="airline-info">
+                                    <div class="airline-logo">
+                                        <i class="fas fa-plane"></i>
+                                    </div>
+                                    <div class="airline-details">
+                                        <div class="airline-name">{{ booking_flight.flight.airline }}</div>
+                                        <div class="flight-number">{{ booking_flight.flight.flight_number }}</div>
+                                    </div>
+                                </div>
+                                
+                                <div class="route-info">
+                                    <div class="route-segment">
+                                        <div class="airport-code">{{ booking_flight.flight.origin_airport.code }}</div>
+                                        <i class="fas fa-plane"></i>
+                                        <div class="airport-code">{{ booking_flight.flight.destination_airport.code }}</div>
+                                    </div>
+                                    <div class="flight-date">{{ booking_flight.flight.depart_dt.strftime('%b %d, %Y') }}</div>
+                                </div>
+                                
+                                <div class="flight-price">
+                                    <div class="price-amount">${{ "%.2f"|format(booking_flight.price) }}</div>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                        
+                        <div class="booking-footer">
+                            <div class="booking-passengers">
+                                <i class="fas fa-users"></i>
+                                <span>{{ booking.passengers|length }} passenger(s)</span>
+                            </div>
+                            <div class="booking-actions">
+                                <a href="{{ url_for('main.confirmation', pnr=booking.pnr) }}" class="btn btn-outline btn-sm">
+                                    <i class="fas fa-eye"></i>
+                                    View Details
+                                </a>
+                                {% if booking.status == 'CONFIRMED' %}
+                                <button class="btn btn-outline btn-sm" onclick="cancelBooking('{{ booking.pnr }}')">
+                                    <i class="fas fa-times"></i>
+                                    Cancel
+                                </button>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <div class="empty-state">
+                    <div class="empty-icon">
+                        <i class="fas fa-plane"></i>
+                    </div>
+                    <h3>No bookings yet</h3>
+                    <p>Start your journey by searching for flights</p>
+                    <a href="{{ url_for('main.index') }}" class="btn btn-primary">
+                        <i class="fas fa-search"></i>
+                        Search Flights
+                    </a>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Booking Search Modal -->
+<div class="modal" id="bookingSearchModal">
+    <div class="modal-backdrop"></div>
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3>Find Your Booking</h3>
+            <button class="modal-close" onclick="hideBookingSearch()">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+        <div class="modal-body">
+            <form class="booking-search-form" id="bookingSearchForm">
+                <div class="field-group">
+                    <label class="field-label">
+                        <i class="fas fa-ticket-alt"></i>
+                        PNR Number
+                    </label>
+                    <input type="text" 
+                           class="field-input" 
+                           id="pnrSearch" 
+                           placeholder="Enter 6-character PNR"
+                           maxlength="6">
+                </div>
+                <div class="form-divider">
+                    <span>or</span>
+                </div>
+                <div class="field-group">
+                    <label class="field-label">
+                        <i class="fas fa-envelope"></i>
+                        Email Address
+                    </label>
+                    <input type="email" 
+                           class="field-input" 
+                           id="emailSearch" 
+                           placeholder="Enter email address">
+                </div>
+                <button type="submit" class="btn btn-primary">
+                    <i class="fas fa-search"></i>
+                    Search Booking
+                </button>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    function showBookingSearch() {
+        document.getElementById('bookingSearchModal').classList.add('active');
+    }
+    
+    function hideBookingSearch() {
+        document.getElementById('bookingSearchModal').classList.remove('active');
+    }
+    
+    function cancelBooking(pnr) {
+        if (confirm('Are you sure you want to cancel this booking?')) {
+            showToast('Booking cancellation feature coming soon!', 'info');
+        }
+    }
+    
+    document.getElementById('bookingSearchForm').addEventListener('submit', async function(e) {
+        e.preventDefault();
+        
+        const pnr = document.getElementById('pnrSearch').value;
+        const email = document.getElementById('emailSearch').value;
+        
+        if (!pnr && !email) {
+            showToast('Please enter PNR or email address', 'error');
+            return;
+        }
+        
+        try {
+            if (pnr) {
+                const booking = await api.getBooking(pnr);
+                window.location.href = `/confirmation/${pnr}`;
+            } else {
+                showToast('Email search feature coming soon!', 'info');
+            }
+        } catch (error) {
+            showToast('Booking not found', 'error');
+        }
+    });
+</script>
+{% endblock %}

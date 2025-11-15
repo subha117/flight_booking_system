@@ -1,0 +1,309 @@
+{% extends "base.html" %}
+
+{% block title %}Seat Selection - Flight Booking{% endblock %}
+
+{% block content %}
+<div class="page-container">
+    <div class="container">
+        <!-- Breadcrumb -->
+        <nav class="breadcrumb">
+            <a href="{{ url_for('main.index') }}">Home</a>
+            <i class="fas fa-chevron-right"></i>
+            <a href="{{ url_for('main.results') }}">Search Results</a>
+            <i class="fas fa-chevron-right"></i>
+            <a href="{{ url_for('main.flight_detail', flight_id=flight.id) }}">Flight Details</a>
+            <i class="fas fa-chevron-right"></i>
+            <span>Seat Selection</span>
+        </nav>
+        
+        <!-- Booking Progress -->
+        <div class="booking-progress">
+            <div class="progress-step completed">
+                <div class="step-number">1</div>
+                <div class="step-label">Search</div>
+            </div>
+            <div class="progress-step completed">
+                <div class="step-number">2</div>
+                <div class="step-label">Select Flight</div>
+            </div>
+            <div class="progress-step active">
+                <div class="step-number">3</div>
+                <div class="step-label">Choose Seats</div>
+            </div>
+            <div class="progress-step">
+                <div class="step-number">4</div>
+                <div class="step-label">Passenger Details</div>
+            </div>
+            <div class="progress-step">
+                <div class="step-number">5</div>
+                <div class="step-label">Payment</div>
+            </div>
+        </div>
+        
+        <div class="seat-selection-layout">
+            <!-- Flight Summary -->
+            <div class="flight-summary-card">
+                <div class="flight-header">
+                    <div class="airline-info">
+                        <div class="airline-logo">
+                            <i class="fas fa-plane"></i>
+                        </div>
+                        <div class="airline-details">
+                            <div class="airline-name">{{ flight.airline }}</div>
+                            <div class="flight-number">{{ flight.flight_number }}</div>
+                        </div>
+                    </div>
+                    <div class="flight-price">
+                        <div class="price-amount">${{ "%.2f"|format(flight.base_price) }}</div>
+                        <div class="price-per-person">base price</div>
+                    </div>
+                </div>
+                
+                <div class="flight-route">
+                    <div class="route-segment">
+                        <div class="time-info">
+                            <div class="departure-time">{{ flight.depart_dt.strftime('%H:%M') }}</div>
+                            <div class="departure-airport">{{ flight.origin_airport.code }}</div>
+                        </div>
+                        <div class="route-details">
+                            <div class="duration">{{ flight.duration_min // 60 }}h {{ flight.duration_min % 60 }}m</div>
+                            <div class="route-line">
+                                <div class="route-dots">
+                                    <span class="dot origin"></span>
+                                    <span class="dot destination"></span>
+                                </div>
+                                <div class="route-path"></div>
+                            </div>
+                        </div>
+                        <div class="time-info">
+                            <div class="arrival-time">{{ flight.arrive_dt.strftime('%H:%M') }}</div>
+                            <div class="arrival-airport">{{ flight.destination_airport.code }}</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Seat Selection -->
+            <div class="seat-selection-container">
+                <div class="seat-selection-header">
+                    <h2>Choose Your Seats</h2>
+                    <div class="passenger-count">
+                        <i class="fas fa-users"></i>
+                        <span id="passengerCount">1</span> passenger(s)
+                    </div>
+                </div>
+                
+                <div class="seat-map-container">
+                    <div class="seat-map" id="seatMap">
+                        <!-- Seat map will be loaded here -->
+                    </div>
+                    
+                    <div class="seat-legend">
+                        <div class="legend-item">
+                            <div class="seat-sample available"></div>
+                            <span>Available</span>
+                        </div>
+                        <div class="legend-item">
+                            <div class="seat-sample selected"></div>
+                            <span>Selected</span>
+                        </div>
+                        <div class="legend-item">
+                            <div class="seat-sample occupied"></div>
+                            <span>Occupied</span>
+                        </div>
+                        <div class="legend-item">
+                            <div class="seat-sample premium"></div>
+                            <span>Premium (+$50)</span>
+                        </div>
+                        <div class="legend-item">
+                            <div class="seat-sample exit-row"></div>
+                            <span>Exit Row (+$25)</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="selected-seats-summary">
+                    <h3>Selected Seats</h3>
+                    <div class="selected-seats-list" id="selectedSeatsList">
+                        <div class="no-seats">No seats selected</div>
+                    </div>
+                    <div class="seat-total">
+                        <div class="total-label">Seat Selection Total:</div>
+                        <div class="total-amount" id="seatTotal">$0.00</div>
+                    </div>
+                </div>
+                
+                <div class="seat-selection-actions">
+                    <button class="btn btn-outline" onclick="history.back()">
+                        <i class="fas fa-arrow-left"></i>
+                        Back
+                    </button>
+                    <button class="btn btn-primary" id="continueBtn" disabled>
+                        <i class="fas fa-arrow-right"></i>
+                        Continue to Passenger Details
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const flightId = {{ flight.id }};
+        const basePrice = {{ flight.base_price }};
+        let selectedSeats = [];
+        let passengerCount = 1;
+        
+        // Load seat map
+        loadSeatMap(flightId);
+        
+        // Get passenger count from session storage
+        const searchData = JSON.parse(sessionStorage.getItem('searchData') || '{}');
+        passengerCount = searchData.passengers || 1;
+        document.getElementById('passengerCount').textContent = passengerCount;
+        
+        // Continue button
+        document.getElementById('continueBtn').addEventListener('click', () => {
+            if (selectedSeats.length === passengerCount) {
+                // Store selected seats
+                sessionStorage.setItem('selectedSeats', JSON.stringify(selectedSeats));
+                
+                // Redirect to passenger details
+                window.location.href = '{{ url_for("main.passengers") }}';
+            }
+        });
+    });
+    
+    function loadSeatMap(flightId) {
+        fetch(`/api/flights/${flightId}/seats`)
+            .then(response => response.json())
+            .then(seats => {
+                renderSeatMap(seats);
+            })
+            .catch(error => {
+                console.error('Error loading seat map:', error);
+                showToast('Error loading seat map', 'error');
+            });
+    }
+    
+    function renderSeatMap(seats) {
+        const seatMap = document.getElementById('seatMap');
+        
+        // Group seats by cabin class and row
+        const seatsByClass = {};
+        seats.forEach(seat => {
+            if (!seatsByClass[seat.cabin_class]) {
+                seatsByClass[seat.cabin_class] = [];
+            }
+            seatsByClass[seat.cabin_class].push(seat);
+        });
+        
+        let html = '<div class="seat-map-layout">';
+        
+        // Render each cabin class
+        Object.keys(seatsByClass).forEach(cabinClass => {
+            const classSeats = seatsByClass[cabinClass];
+            const className = cabinClass.toLowerCase().replace('_', '-');
+            
+            html += `<div class="cabin-section ${className}">`;
+            html += `<h4>${cabinClass.replace('_', ' ')} Class</h4>`;
+            
+            // Group by row
+            const seatsByRow = {};
+            classSeats.forEach(seat => {
+                const row = seat.seat_number.match(/\d+/)[0];
+                if (!seatsByRow[row]) {
+                    seatsByRow[row] = [];
+                }
+                seatsByRow[row].push(seat);
+            });
+            
+            // Render rows
+            Object.keys(seatsByRow).sort((a, b) => parseInt(a) - parseInt(b)).forEach(row => {
+                const rowSeats = seatsByRow[row].sort((a, b) => a.seat_number.localeCompare(b.seat_number));
+                
+                html += '<div class="seat-row">';
+                rowSeats.forEach(seat => {
+                    const seatClass = seat.is_available ? 'available' : 'occupied';
+                    const premiumClass = seat.price_modifier > 0 ? 'premium' : '';
+                    const exitRowClass = seat.is_exit_row ? 'exit-row' : '';
+                    
+                    html += `<div class="seat ${seatClass} ${premiumClass} ${exitRowClass}" 
+                             data-seat-id="${seat.id}" 
+                             data-price="${seat.price_modifier}"
+                             onclick="selectSeat(${seat.id}, '${seat.seat_number}', ${seat.price_modifier})">${seat.seat_number}</div>`;
+                });
+                html += '</div>';
+            });
+            
+            html += '</div>';
+        });
+        
+        html += '</div>';
+        seatMap.innerHTML = html;
+    }
+    
+    function selectSeat(seatId, seatNumber, priceModifier) {
+        const seatElement = document.querySelector(`[data-seat-id="${seatId}"]`);
+        
+        if (seatElement.classList.contains('occupied')) {
+            return; // Can't select occupied seat
+        }
+        
+        if (seatElement.classList.contains('selected')) {
+            // Deselect seat
+            seatElement.classList.remove('selected');
+            selectedSeats = selectedSeats.filter(s => s.id !== seatId);
+        } else {
+            // Check if we can select more seats
+            if (selectedSeats.length >= passengerCount) {
+                showToast(`You can only select ${passengerCount} seat(s)`, 'warning');
+                return;
+            }
+            
+            // Select seat
+            seatElement.classList.add('selected');
+            selectedSeats.push({
+                id: seatId,
+                seat_number: seatNumber,
+                price_modifier: priceModifier
+            });
+        }
+        
+        updateSelectedSeatsSummary();
+        updateContinueButton();
+    }
+    
+    function updateSelectedSeatsSummary() {
+        const summaryList = document.getElementById('selectedSeatsList');
+        const totalElement = document.getElementById('seatTotal');
+        
+        if (selectedSeats.length === 0) {
+            summaryList.innerHTML = '<div class="no-seats">No seats selected</div>';
+            totalElement.textContent = '$0.00';
+        } else {
+            let html = '';
+            let total = 0;
+            
+            selectedSeats.forEach(seat => {
+                html += `<div class="selected-seat-item">
+                    <span class="seat-number">${seat.seat_number}</span>
+                    <span class="seat-price">+$${seat.price_modifier.toFixed(2)}</span>
+                </div>`;
+                total += seat.price_modifier;
+            });
+            
+            summaryList.innerHTML = html;
+            totalElement.textContent = `+$${total.toFixed(2)}`;
+        }
+    }
+    
+    function updateContinueButton() {
+        const continueBtn = document.getElementById('continueBtn');
+        continueBtn.disabled = selectedSeats.length !== passengerCount;
+    }
+</script>
+{% endblock %}

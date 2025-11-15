@@ -1,0 +1,339 @@
+{% extends "base.html" %}
+
+{% block title %}Flight Details - {{ flight.flight_number }}{% endblock %}
+
+{% block content %}
+<div class="page-container">
+    <div class="container">
+        <!-- Breadcrumb -->
+        <nav class="breadcrumb">
+            <a href="{{ url_for('main.index') }}">Home</a>
+            <i class="fas fa-chevron-right"></i>
+            <a href="{{ url_for('main.results') }}">Search Results</a>
+            <i class="fas fa-chevron-right"></i>
+            <span>Flight Details</span>
+        </nav>
+        
+        <div class="flight-detail-layout">
+            <!-- Flight Summary Card -->
+            <div class="flight-summary-card">
+                <div class="flight-header">
+                    <div class="airline-info">
+                        <div class="airline-logo">
+                            <i class="fas fa-plane"></i>
+                        </div>
+                        <div class="airline-details">
+                            <div class="airline-name">{{ flight.airline }}</div>
+                            <div class="flight-number">{{ flight.flight_number }}</div>
+                        </div>
+                    </div>
+                    <div class="flight-price">
+                        <div class="price-amount">${{ "%.2f"|format(flight.base_price) }}</div>
+                        <div class="price-per-person">per person</div>
+                    </div>
+                </div>
+                
+                <div class="flight-route">
+                    <div class="route-segment">
+                        <div class="time-info">
+                            <div class="departure-time">{{ flight.depart_dt.strftime('%H:%M') }}</div>
+                            <div class="departure-airport">{{ flight.origin_airport.code }}</div>
+                            <div class="departure-date">{{ flight.depart_dt.strftime('%b %d, %Y') }}</div>
+                        </div>
+                        <div class="route-details">
+                            <div class="duration">{{ flight.duration_min // 60 }}h {{ flight.duration_min % 60 }}m</div>
+                            <div class="route-line">
+                                <div class="route-dots">
+                                    <span class="dot origin"></span>
+                                    <span class="dot destination"></span>
+                                </div>
+                                <div class="route-path"></div>
+                            </div>
+                            <div class="stops-info">Direct</div>
+                        </div>
+                        <div class="time-info">
+                            <div class="arrival-time">{{ flight.arrive_dt.strftime('%H:%M') }}</div>
+                            <div class="arrival-airport">{{ flight.destination_airport.code }}</div>
+                            <div class="arrival-date">{{ flight.arrive_dt.strftime('%b %d, %Y') }}</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Flight Details Tabs -->
+            <div class="flight-details-tabs">
+                <div class="tab-nav">
+                    <button class="tab-btn active" data-tab="overview">
+                        <i class="fas fa-info-circle"></i>
+                        Overview
+                    </button>
+                    <button class="tab-btn" data-tab="baggage">
+                        <i class="fas fa-suitcase"></i>
+                        Baggage
+                    </button>
+                    <button class="tab-btn" data-tab="amenities">
+                        <i class="fas fa-utensils"></i>
+                        Amenities
+                    </button>
+                    <button class="tab-btn" data-tab="seats">
+                        <i class="fas fa-couch"></i>
+                        Seat Map
+                    </button>
+                </div>
+                
+                <div class="tab-content">
+                    <!-- Overview Tab -->
+                    <div class="tab-panel active" id="overview">
+                        <div class="detail-grid">
+                            <div class="detail-card">
+                                <h3>Flight Information</h3>
+                                <div class="detail-list">
+                                    <div class="detail-item">
+                                        <span class="detail-label">Flight Number:</span>
+                                        <span class="detail-value">{{ flight.flight_number }}</span>
+                                    </div>
+                                    <div class="detail-item">
+                                        <span class="detail-label">Aircraft:</span>
+                                        <span class="detail-value">{{ flight.aircraft or 'Boeing 737' }}</span>
+                                    </div>
+                                    <div class="detail-item">
+                                        <span class="detail-label">Duration:</span>
+                                        <span class="detail-value">{{ flight.duration_min // 60 }}h {{ flight.duration_min % 60 }}m</span>
+                                    </div>
+                                    <div class="detail-item">
+                                        <span class="detail-label">Distance:</span>
+                                        <span class="detail-value">1,247 miles</span>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="detail-card">
+                                <h3>Route Details</h3>
+                                <div class="detail-list">
+                                    <div class="detail-item">
+                                        <span class="detail-label">From:</span>
+                                        <span class="detail-value">{{ flight.origin_airport.name }}, {{ flight.origin_airport.city }}</span>
+                                    </div>
+                                    <div class="detail-item">
+                                        <span class="detail-label">To:</span>
+                                        <span class="detail-value">{{ flight.destination_airport.name }}, {{ flight.destination_airport.city }}</span>
+                                    </div>
+                                    <div class="detail-item">
+                                        <span class="detail-label">Departure:</span>
+                                        <span class="detail-value">{{ flight.depart_dt.strftime('%B %d, %Y at %H:%M') }}</span>
+                                    </div>
+                                    <div class="detail-item">
+                                        <span class="detail-label">Arrival:</span>
+                                        <span class="detail-value">{{ flight.arrive_dt.strftime('%B %d, %Y at %H:%M') }}</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Baggage Tab -->
+                    <div class="tab-panel" id="baggage">
+                        <div class="baggage-info">
+                            <div class="baggage-card">
+                                <h3>Included Baggage</h3>
+                                <div class="baggage-item">
+                                    <i class="fas fa-suitcase"></i>
+                                    <div class="baggage-details">
+                                        <div class="baggage-type">Carry-on Bag</div>
+                                        <div class="baggage-description">1 personal item (up to 7kg)</div>
+                                    </div>
+                                </div>
+                                <div class="baggage-item">
+                                    <i class="fas fa-suitcase-rolling"></i>
+                                    <div class="baggage-details">
+                                        <div class="baggage-type">Checked Baggage</div>
+                                        <div class="baggage-description">1 bag up to 23kg included</div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="baggage-card">
+                                <h3>Additional Baggage</h3>
+                                <div class="baggage-item">
+                                    <i class="fas fa-plus-circle"></i>
+                                    <div class="baggage-details">
+                                        <div class="baggage-type">Extra Checked Bag</div>
+                                        <div class="baggage-description">$50 per additional bag</div>
+                                    </div>
+                                </div>
+                                <div class="baggage-item">
+                                    <i class="fas fa-weight-hanging"></i>
+                                    <div class="baggage-details">
+                                        <div class="baggage-type">Overweight Baggage</div>
+                                        <div class="baggage-description">$100 for bags over 23kg</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Amenities Tab -->
+                    <div class="tab-panel" id="amenities">
+                        <div class="amenities-grid">
+                            <div class="amenity-item">
+                                <i class="fas fa-wifi"></i>
+                                <div class="amenity-details">
+                                    <div class="amenity-name">WiFi</div>
+                                    <div class="amenity-description">Complimentary WiFi available</div>
+                                </div>
+                            </div>
+                            <div class="amenity-item">
+                                <i class="fas fa-utensils"></i>
+                                <div class="amenity-details">
+                                    <div class="amenity-name">Meals</div>
+                                    <div class="amenity-description">Complimentary snacks and beverages</div>
+                                </div>
+                            </div>
+                            <div class="amenity-item">
+                                <i class="fas fa-tv"></i>
+                                <div class="amenity-details">
+                                    <div class="amenity-name">Entertainment</div>
+                                    <div class="amenity-description">Personal entertainment system</div>
+                                </div>
+                            </div>
+                            <div class="amenity-item">
+                                <i class="fas fa-plug"></i>
+                                <div class="amenity-details">
+                                    <div class="amenity-name">Power Outlets</div>
+                                    <div class="amenity-description">USB and power outlets at every seat</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Seats Tab -->
+                    <div class="tab-panel" id="seats">
+                        <div class="seat-map-preview">
+                            <h3>Seat Map Preview</h3>
+                            <div class="seat-map-container">
+                                <div class="seat-map" id="seatMapPreview">
+                                    <!-- Seat map will be loaded here -->
+                                </div>
+                            </div>
+                            <div class="seat-legend">
+                                <div class="legend-item">
+                                    <div class="seat-sample available"></div>
+                                    <span>Available</span>
+                                </div>
+                                <div class="legend-item">
+                                    <div class="seat-sample occupied"></div>
+                                    <span>Occupied</span>
+                                </div>
+                                <div class="legend-item">
+                                    <div class="seat-sample premium"></div>
+                                    <span>Premium</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Action Buttons -->
+            <div class="flight-actions">
+                <button class="btn btn-outline" onclick="history.back()">
+                    <i class="fas fa-arrow-left"></i>
+                    Back to Results
+                </button>
+                <button class="btn btn-primary" id="selectFlightBtn">
+                    <i class="fas fa-check"></i>
+                    Select This Flight
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const flightId = {{ flight.id }};
+        
+        // Tab functionality
+        const tabBtns = document.querySelectorAll('.tab-btn');
+        const tabPanels = document.querySelectorAll('.tab-panel');
+        
+        tabBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                const targetTab = btn.dataset.tab;
+                
+                tabBtns.forEach(b => b.classList.remove('active'));
+                tabPanels.forEach(p => p.classList.remove('active'));
+                
+                btn.classList.add('active');
+                document.getElementById(targetTab).classList.add('active');
+            });
+        });
+        
+        // Select flight button
+        document.getElementById('selectFlightBtn').addEventListener('click', () => {
+            // Store selected flight in session storage
+            sessionStorage.setItem('selectedFlight', JSON.stringify({
+                id: flightId,
+                flight_number: '{{ flight.flight_number }}',
+                airline: '{{ flight.airline }}',
+                price: {{ flight.base_price }}
+            }));
+            
+            // Redirect to seat selection
+            window.location.href = '{{ url_for("main.seat_selection", flight_id=flight.id) }}';
+        });
+        
+        // Load seat map preview
+        loadSeatMapPreview(flightId);
+    });
+    
+    function loadSeatMapPreview(flightId) {
+        fetch(`/api/flights/${flightId}/seats`)
+            .then(response => response.json())
+            .then(seats => {
+                const seatMap = document.getElementById('seatMapPreview');
+                seatMap.innerHTML = generateSeatMapHTML(seats);
+            })
+            .catch(error => {
+                console.error('Error loading seat map:', error);
+            });
+    }
+    
+    function generateSeatMapHTML(seats) {
+        // Group seats by cabin class
+        const economySeats = seats.filter(s => s.cabin_class === 'ECONOMY');
+        const businessSeats = seats.filter(s => s.cabin_class === 'BUSINESS');
+        
+        let html = '<div class="seat-map-layout">';
+        
+        if (businessSeats.length > 0) {
+            html += '<div class="cabin-section business">';
+            html += '<h4>Business Class</h4>';
+            html += '<div class="seat-row">';
+            businessSeats.forEach(seat => {
+                const seatClass = seat.is_available ? 'available' : 'occupied';
+                const premiumClass = seat.price_modifier > 0 ? 'premium' : '';
+                html += `<div class="seat ${seatClass} ${premiumClass}" data-seat-id="${seat.id}">${seat.seat_number}</div>`;
+            });
+            html += '</div></div>';
+        }
+        
+        if (economySeats.length > 0) {
+            html += '<div class="cabin-section economy">';
+            html += '<h4>Economy Class</h4>';
+            html += '<div class="seat-row">';
+            economySeats.forEach(seat => {
+                const seatClass = seat.is_available ? 'available' : 'occupied';
+                const premiumClass = seat.price_modifier > 0 ? 'premium' : '';
+                html += `<div class="seat ${seatClass} ${premiumClass}" data-seat-id="${seat.id}">${seat.seat_number}</div>`;
+            });
+            html += '</div></div>';
+        }
+        
+        html += '</div>';
+        return html;
+    }
+</script>
+{% endblock %}

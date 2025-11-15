@@ -1,0 +1,259 @@
+{% extends "base.html" %}
+
+{% block title %}Home - Flight Booking{% endblock %}
+
+{% block content %}
+<div class="page-container">
+    <!-- Hero Section -->
+    <section class="hero-section">
+        <div class="hero-background">
+            <div class="hero-gradient"></div>
+            <div class="hero-pattern">
+                <i class="fas fa-plane"></i>
+                <i class="fas fa-plane"></i>
+                <i class="fas fa-plane"></i>
+            </div>
+        </div>
+        
+        <div class="hero-content">
+            <div class="hero-text">
+                <h1 class="hero-title fade-in-up">
+                    Find Your Perfect Flight
+                </h1>
+                <p class="hero-subtitle fade-in-up" style="animation-delay: 0.1s">
+                    Book flights to destinations worldwide with ease and confidence
+                </p>
+            </div>
+            
+            <!-- Search Form -->
+            <div class="search-container fade-in-up" style="animation-delay: 0.2s">
+                <form class="search-form" id="searchForm">
+                    <div class="search-tabs">
+                        <button type="button" class="search-tab active" data-trip="roundtrip">
+                            <i class="fas fa-exchange-alt"></i>
+                            Round Trip
+                        </button>
+                        <button type="button" class="search-tab" data-trip="oneway">
+                            <i class="fas fa-arrow-right"></i>
+                            One Way
+                        </button>
+                        <button type="button" class="search-tab" data-trip="live">
+                            <i class="fas fa-bolt"></i>
+                            Live Search
+                        </button>
+                    </div>
+                    
+                    <div class="search-fields">
+                        <div class="field-group">
+                            <label class="field-label">
+                                <i class="fas fa-plane-departure"></i>
+                                From
+                            </label>
+                            <div class="autocomplete-container">
+                                <input type="text" 
+                                       class="field-input" 
+                                       id="originInput" 
+                                       placeholder="Departure city or airport"
+                                       autocomplete="off"
+                                       required>
+                                <div class="autocomplete-dropdown" id="originDropdown"></div>
+                            </div>
+                            <input type="hidden" id="originId" name="origin">
+                        </div>
+                        
+                        <button type="button" class="swap-button" id="swapButton">
+                            <i class="fas fa-exchange-alt"></i>
+                        </button>
+                        
+                        <div class="field-group">
+                            <label class="field-label">
+                                <i class="fas fa-plane-arrival"></i>
+                                To
+                            </label>
+                            <div class="autocomplete-container">
+                                <input type="text" 
+                                       class="field-input" 
+                                       id="destinationInput" 
+                                       placeholder="Destination city or airport"
+                                       autocomplete="off"
+                                       required>
+                                <div class="autocomplete-dropdown" id="destinationDropdown"></div>
+                            </div>
+                            <input type="hidden" id="destinationId" name="destination">
+                        </div>
+                        
+                        <div class="field-group">
+                            <label class="field-label">
+                                <i class="fas fa-calendar-alt"></i>
+                                Departure
+                            </label>
+                            <input type="date" 
+                                   class="field-input" 
+                                   id="departDate" 
+                                   name="depart_date"
+                                   required>
+                        </div>
+                        
+                        <div class="field-group" id="returnDateGroup">
+                            <label class="field-label">
+                                <i class="fas fa-calendar-alt"></i>
+                                Return
+                            </label>
+                            <input type="date" 
+                                   class="field-input" 
+                                   id="returnDate" 
+                                   name="return_date">
+                        </div>
+                        
+                        <div class="field-group">
+                            <label class="field-label">
+                                <i class="fas fa-users"></i>
+                                Passengers
+                            </label>
+                            <div class="passenger-selector">
+                                <button type="button" class="passenger-button" id="passengerButton">
+                                    <span id="passengerCount">1</span> Passenger
+                                    <i class="fas fa-chevron-down"></i>
+                                </button>
+                                <div class="passenger-dropdown" id="passengerDropdown">
+                                    <div class="passenger-option">
+                                        <label>Adults</label>
+                                        <div class="passenger-controls">
+                                            <button type="button" class="passenger-minus" data-type="adults">-</button>
+                                            <span class="passenger-value" data-type="adults">1</span>
+                                            <button type="button" class="passenger-plus" data-type="adults">+</button>
+                                        </div>
+                                    </div>
+                                    <div class="passenger-option">
+                                        <label>Children (2-11)</label>
+                                        <div class="passenger-controls">
+                                            <button type="button" class="passenger-minus" data-type="children">-</button>
+                                            <span class="passenger-value" data-type="children">0</span>
+                                            <button type="button" class="passenger-plus" data-type="children">+</button>
+                                        </div>
+                                    </div>
+                                    <div class="passenger-option">
+                                        <label>Infants (0-1)</label>
+                                        <div class="passenger-controls">
+                                            <button type="button" class="passenger-minus" data-type="infants">-</button>
+                                            <span class="passenger-value" data-type="infants">0</span>
+                                            <button type="button" class="passenger-plus" data-type="infants">+</button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="field-group">
+                            <label class="field-label">
+                                <i class="fas fa-couch"></i>
+                                Class
+                            </label>
+                            <select class="field-input" id="cabinClass" name="cabin_class">
+                                <option value="ECONOMY">Economy</option>
+                                <option value="PREMIUM">Premium Economy</option>
+                                <option value="BUSINESS">Business</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <button type="submit" class="search-button">
+                        <i class="fas fa-search"></i>
+                        Search Flights
+                    </button>
+                </form>
+            </div>
+        </div>
+    </section>
+    
+    <!-- Popular Routes -->
+    <section class="popular-routes">
+        <div class="container">
+            <h2 class="section-title">Popular Routes</h2>
+            <div class="routes-grid">
+                <div class="route-card">
+                    <div class="route-info">
+                        <div class="route-cities">
+                            <span class="route-city">New York</span>
+                            <i class="fas fa-plane"></i>
+                            <span class="route-city">Los Angeles</span>
+                        </div>
+                        <div class="route-price">From $299</div>
+                    </div>
+                </div>
+                <div class="route-card">
+                    <div class="route-info">
+                        <div class="route-cities">
+                            <span class="route-city">London</span>
+                            <i class="fas fa-plane"></i>
+                            <span class="route-city">Paris</span>
+                        </div>
+                        <div class="route-price">From $199</div>
+                    </div>
+                </div>
+                <div class="route-card">
+                    <div class="route-info">
+                        <div class="route-cities">
+                            <span class="route-city">Tokyo</span>
+                            <i class="fas fa-plane"></i>
+                            <span class="route-city">Seoul</span>
+                        </div>
+                        <div class="route-price">From $399</div>
+                    </div>
+                </div>
+                <div class="route-card">
+                    <div class="route-info">
+                        <div class="route-cities">
+                            <span class="route-city">Dubai</span>
+                            <i class="fas fa-plane"></i>
+                            <span class="route-city">Singapore</span>
+                        </div>
+                        <div class="route-price">From $349</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+    
+    <!-- Features -->
+    <section class="features-section">
+        <div class="container">
+            <h2 class="section-title">Why Choose FlightBook?</h2>
+            <div class="features-grid">
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-shield-alt"></i>
+                    </div>
+                    <h3>Secure Booking</h3>
+                    <p>Your personal and payment information is protected with industry-standard security.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-clock"></i>
+                    </div>
+                    <h3>24/7 Support</h3>
+                    <p>Our customer support team is available around the clock to assist you.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-dollar-sign"></i>
+                    </div>
+                    <h3>Best Prices</h3>
+                    <p>We compare prices from multiple airlines to find you the best deals.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-mobile-alt"></i>
+                    </div>
+                    <h3>Mobile Friendly</h3>
+                    <p>Book and manage your flights on any device, anywhere, anytime.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/search.js') }}"></script>
+{% endblock %}

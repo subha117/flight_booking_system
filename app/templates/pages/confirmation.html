@@ -1,0 +1,276 @@
+{% extends "base.html" %}
+
+{% block title %}Booking Confirmation - {{ booking.pnr }}{% endblock %}
+
+{% block content %}
+<div class="page-container">
+    <div class="container">
+        <!-- Success Animation -->
+        <div class="success-animation">
+            <div class="success-icon">
+                <i class="fas fa-check-circle"></i>
+            </div>
+            <h1 class="success-title">Booking Confirmed!</h1>
+            <p class="success-message">Your flight has been successfully booked</p>
+        </div>
+        
+        <!-- Booking Confirmation Card -->
+        <div class="confirmation-card">
+            <div class="confirmation-header">
+                <div class="booking-info">
+                    <h2>Booking Confirmation</h2>
+                    <div class="pnr-info">
+                        <span class="pnr-label">PNR:</span>
+                        <span class="pnr-number">{{ booking.pnr }}</span>
+                        <button class="copy-btn" onclick="copyPNR('{{ booking.pnr }}')">
+                            <i class="fas fa-copy"></i>
+                        </button>
+                    </div>
+                </div>
+                <div class="booking-status">
+                    <div class="status-badge confirmed">
+                        <i class="fas fa-check"></i>
+                        <span>Confirmed</span>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="confirmation-body">
+                <!-- Flight Details -->
+                <div class="confirmation-section">
+                    <h3>Flight Details</h3>
+                    {% for booking_flight in booking.booking_flights %}
+                    <div class="flight-detail-card">
+                        <div class="flight-header">
+                            <div class="airline-info">
+                                <div class="airline-logo">
+                                    <i class="fas fa-plane"></i>
+                                </div>
+                                <div class="airline-details">
+                                    <div class="airline-name">{{ booking_flight.flight.airline }}</div>
+                                    <div class="flight-number">{{ booking_flight.flight.flight_number }}</div>
+                                </div>
+                            </div>
+                            <div class="flight-price">
+                                <div class="price-amount">${{ "%.2f"|format(booking_flight.price) }}</div>
+                                <div class="price-per-person">per person</div>
+                            </div>
+                        </div>
+                        
+                        <div class="flight-route">
+                            <div class="route-segment">
+                                <div class="time-info">
+                                    <div class="departure-time">{{ booking_flight.flight.depart_dt.strftime('%H:%M') }}</div>
+                                    <div class="departure-airport">{{ booking_flight.flight.origin_airport.code }}</div>
+                                    <div class="departure-date">{{ booking_flight.flight.depart_dt.strftime('%b %d, %Y') }}</div>
+                                </div>
+                                <div class="route-details">
+                                    <div class="duration">{{ booking_flight.flight.duration_min // 60 }}h {{ booking_flight.flight.duration_min % 60 }}m</div>
+                                    <div class="route-line">
+                                        <div class="route-dots">
+                                            <span class="dot origin"></span>
+                                            <span class="dot destination"></span>
+                                        </div>
+                                        <div class="route-path"></div>
+                                    </div>
+                                    <div class="stops-info">Direct</div>
+                                </div>
+                                <div class="time-info">
+                                    <div class="arrival-time">{{ booking_flight.flight.arrive_dt.strftime('%H:%M') }}</div>
+                                    <div class="arrival-airport">{{ booking_flight.flight.destination_airport.code }}</div>
+                                    <div class="arrival-date">{{ booking_flight.flight.arrive_dt.strftime('%b %d, %Y') }}</div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        {% if booking_flight.seat %}
+                        <div class="seat-info">
+                            <div class="seat-detail">
+                                <i class="fas fa-couch"></i>
+                                <span>Seat: {{ booking_flight.seat.seat_number }}</span>
+                                <span class="seat-class">{{ booking_flight.seat.cabin_class }}</span>
+                            </div>
+                        </div>
+                        {% endif %}
+                    </div>
+                    {% endfor %}
+                </div>
+                
+                <!-- Passenger Details -->
+                <div class="confirmation-section">
+                    <h3>Passenger Details</h3>
+                    <div class="passengers-list">
+                        {% for passenger in booking.passengers %}
+                        <div class="passenger-card">
+                            <div class="passenger-info">
+                                <div class="passenger-name">{{ passenger.first_name }} {{ passenger.last_name }}</div>
+                                <div class="passenger-details">
+                                    <span class="passenger-type">Adult</span>
+                                    {% if passenger.passport_no %}
+                                    <span class="passport-no">Passport: {{ passenger.passport_no }}</span>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            <div class="passenger-seat">
+                                {% for booking_flight in booking.booking_flights %}
+                                    {% if booking_flight.seat %}
+                                    <div class="seat-assignment">
+                                        <span class="seat-number">{{ booking_flight.seat.seat_number }}</span>
+                                        <span class="seat-class">{{ booking_flight.seat.cabin_class }}</span>
+                                    </div>
+                                    {% endif %}
+                                {% endfor %}
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+                
+                <!-- Payment Details -->
+                <div class="confirmation-section">
+                    <h3>Payment Details</h3>
+                    <div class="payment-summary">
+                        <div class="payment-info">
+                            <div class="payment-method">
+                                <i class="fas fa-credit-card"></i>
+                                <span>Payment Method: Credit Card ending in ****</span>
+                            </div>
+                            <div class="payment-amount">
+                                <span class="amount-label">Total Paid:</span>
+                                <span class="amount-value">${{ "%.2f"|format(booking.total_price) }}</span>
+                            </div>
+                        </div>
+                        <div class="payment-status">
+                            <div class="status-badge success">
+                                <i class="fas fa-check"></i>
+                                <span>Payment Successful</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="confirmation-footer">
+                <div class="confirmation-actions">
+                    <button class="btn btn-outline" onclick="printConfirmation()">
+                        <i class="fas fa-print"></i>
+                        Print Confirmation
+                    </button>
+                    <button class="btn btn-outline" onclick="addToCalendar()">
+                        <i class="fas fa-calendar-plus"></i>
+                        Add to Calendar
+                    </button>
+                    <button class="btn btn-primary" onclick="window.location.href='{{ url_for('main.dashboard') }}'">
+                        <i class="fas fa-tachometer-alt"></i>
+                        View Dashboard
+                    </button>
+                </div>
+                
+                <div class="confirmation-note">
+                    <p><i class="fas fa-info-circle"></i> A confirmation email has been sent to your registered email address.</p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Important Information -->
+        <div class="important-info-card">
+            <h3>Important Information</h3>
+            <div class="info-grid">
+                <div class="info-item">
+                    <div class="info-icon">
+                        <i class="fas fa-clock"></i>
+                    </div>
+                    <div class="info-content">
+                        <h4>Check-in</h4>
+                        <p>Online check-in opens 24 hours before departure. Arrive at the airport at least 2 hours before domestic flights and 3 hours before international flights.</p>
+                    </div>
+                </div>
+                
+                <div class="info-item">
+                    <div class="info-icon">
+                        <i class="fas fa-suitcase"></i>
+                    </div>
+                    <div class="info-content">
+                        <h4>Baggage</h4>
+                        <p>Check your airline's baggage policy for size and weight restrictions. Additional baggage fees may apply.</p>
+                    </div>
+                </div>
+                
+                <div class="info-item">
+                    <div class="info-icon">
+                        <i class="fas fa-id-card"></i>
+                    </div>
+                    <div class="info-content">
+                        <h4>Travel Documents</h4>
+                        <p>Bring a valid government-issued photo ID for domestic flights and a passport for international flights.</p>
+                    </div>
+                </div>
+                
+                <div class="info-item">
+                    <div class="info-icon">
+                        <i class="fas fa-phone"></i>
+                    </div>
+                    <div class="info-content">
+                        <h4>Customer Support</h4>
+                        <p>For any questions or changes to your booking, contact our customer support team at 1-800-FLIGHT.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Trigger success animation
+        setTimeout(() => {
+            document.querySelector('.success-animation').classList.add('fade-in');
+        }, 100);
+        
+        // Clear session data
+        removeFromSession('searchData');
+        removeFromSession('selectedFlight');
+        removeFromSession('selectedSeats');
+        removeFromSession('passengerData');
+    });
+    
+    function copyPNR(pnr) {
+        navigator.clipboard.writeText(pnr).then(() => {
+            showToast('PNR copied to clipboard!', 'success');
+        }).catch(() => {
+            showToast('Failed to copy PNR', 'error');
+        });
+    }
+    
+    function printConfirmation() {
+        window.print();
+    }
+    
+    function addToCalendar() {
+        // This would integrate with calendar APIs
+        showToast('Calendar integration coming soon!', 'info');
+    }
+</script>
+
+<style>
+@media print {
+    .navbar,
+    .footer,
+    .confirmation-actions,
+    .btn {
+        display: none !important;
+    }
+    
+    .confirmation-card {
+        box-shadow: none !important;
+        border: 1px solid #ccc !important;
+    }
+    
+    .page-container {
+        padding: 0 !important;
+    }
+}
+</style>
+{% endblock %}

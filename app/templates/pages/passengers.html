@@ -1,0 +1,373 @@
+{% extends "base.html" %}
+
+{% block title %}Passenger Details - Flight Booking{% endblock %}
+
+{% block content %}
+<div class="page-container">
+    <div class="container">
+        <!-- Breadcrumb -->
+        <nav class="breadcrumb">
+            <a href="{{ url_for('main.index') }}">Home</a>
+            <i class="fas fa-chevron-right"></i>
+            <a href="{{ url_for('main.results') }}">Search Results</a>
+            <i class="fas fa-chevron-right"></i>
+            <a href="{{ url_for('main.flight_detail', flight_id=1) }}">Flight Details</a>
+            <i class="fas fa-chevron-right"></i>
+            <a href="{{ url_for('main.seat_selection', flight_id=1) }}">Seat Selection</a>
+            <i class="fas fa-chevron-right"></i>
+            <span>Passenger Details</span>
+        </nav>
+        
+        <!-- Booking Progress -->
+        <div class="booking-progress">
+            <div class="progress-step completed">
+                <div class="step-number">1</div>
+                <div class="step-label">Search</div>
+            </div>
+            <div class="progress-step completed">
+                <div class="step-number">2</div>
+                <div class="step-label">Select Flight</div>
+            </div>
+            <div class="progress-step completed">
+                <div class="step-number">3</div>
+                <div class="step-label">Choose Seats</div>
+            </div>
+            <div class="progress-step active">
+                <div class="step-number">4</div>
+                <div class="step-label">Passenger Details</div>
+            </div>
+            <div class="progress-step">
+                <div class="step-number">5</div>
+                <div class="step-label">Payment</div>
+            </div>
+        </div>
+        
+        <div class="passenger-details-layout">
+            <!-- Flight Summary -->
+            <div class="flight-summary-card">
+                <div class="flight-header">
+                    <div class="airline-info">
+                        <div class="airline-logo">
+                            <i class="fas fa-plane"></i>
+                        </div>
+                        <div class="airline-details">
+                            <div class="airline-name" id="selectedAirline">American Airlines</div>
+                            <div class="flight-number" id="selectedFlightNumber">AA1234</div>
+                        </div>
+                    </div>
+                    <div class="flight-price">
+                        <div class="price-amount" id="totalPrice">$299.00</div>
+                        <div class="price-per-person">total</div>
+                    </div>
+                </div>
+                
+                <div class="flight-route">
+                    <div class="route-segment">
+                        <div class="time-info">
+                            <div class="departure-time" id="departureTime">08:30</div>
+                            <div class="departure-airport" id="departureAirport">LAX</div>
+                        </div>
+                        <div class="route-details">
+                            <div class="duration" id="flightDuration">5h 30m</div>
+                            <div class="route-line">
+                                <div class="route-dots">
+                                    <span class="dot origin"></span>
+                                    <span class="dot destination"></span>
+                                </div>
+                                <div class="route-path"></div>
+                            </div>
+                        </div>
+                        <div class="time-info">
+                            <div class="arrival-time" id="arrivalTime">14:00</div>
+                            <div class="arrival-airport" id="arrivalAirport">JFK</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="selected-seats-summary">
+                    <h4>Selected Seats</h4>
+                    <div class="seats-list" id="selectedSeatsList">
+                        <!-- Will be populated by JavaScript -->
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Passenger Forms -->
+            <div class="passenger-forms-container">
+                <div class="passenger-forms-header">
+                    <h2>Passenger Information</h2>
+                    <p>Please provide details for each passenger</p>
+                </div>
+                
+                <form class="passenger-form" id="passengerForm">
+                    <div class="passengers-container" id="passengersContainer">
+                        <!-- Passenger forms will be generated here -->
+                    </div>
+                    
+                    <div class="form-actions">
+                        <button type="button" class="btn btn-outline" onclick="history.back()">
+                            <i class="fas fa-arrow-left"></i>
+                            Back
+                        </button>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-arrow-right"></i>
+                            Continue to Payment
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Passenger Form Template -->
+<template id="passengerFormTemplate">
+    <div class="passenger-form-card" data-passenger-index="">
+        <div class="passenger-form-header">
+            <h3>Passenger <span class="passenger-number">1</span></h3>
+            <div class="passenger-type-badge">
+                <i class="fas fa-user"></i>
+                <span>Adult</span>
+            </div>
+        </div>
+        
+        <div class="passenger-form-body">
+            <div class="form-row">
+                <div class="field-group">
+                    <label class="field-label">
+                        <i class="fas fa-user"></i>
+                        First Name *
+                    </label>
+                    <input type="text" 
+                           class="field-input" 
+                           name="first_name[]" 
+                           placeholder="Enter first name"
+                           required>
+                </div>
+                
+                <div class="field-group">
+                    <label class="field-label">
+                        <i class="fas fa-user"></i>
+                        Last Name *
+                    </label>
+                    <input type="text" 
+                           class="field-input" 
+                           name="last_name[]" 
+                           placeholder="Enter last name"
+                           required>
+                </div>
+            </div>
+            
+            <div class="form-row">
+                <div class="field-group">
+                    <label class="field-label">
+                        <i class="fas fa-calendar"></i>
+                        Date of Birth *
+                    </label>
+                    <input type="date" 
+                           class="field-input" 
+                           name="dob[]" 
+                           required>
+                </div>
+                
+                <div class="field-group">
+                    <label class="field-label">
+                        <i class="fas fa-venus-mars"></i>
+                        Gender *
+                    </label>
+                    <select class="field-input" name="gender[]" required>
+                        <option value="">Select Gender</option>
+                        <option value="M">Male</option>
+                        <option value="F">Female</option>
+                        <option value="Other">Other</option>
+                    </select>
+                </div>
+            </div>
+            
+            <div class="form-row">
+                <div class="field-group">
+                    <label class="field-label">
+                        <i class="fas fa-passport"></i>
+                        Passport Number
+                    </label>
+                    <input type="text" 
+                           class="field-input" 
+                           name="passport_no[]" 
+                           placeholder="Enter passport number">
+                </div>
+                
+                <div class="field-group">
+                    <label class="field-label">
+                        <i class="fas fa-flag"></i>
+                        Nationality
+                    </label>
+                    <select class="field-input" name="nationality[]">
+                        <option value="">Select Nationality</option>
+                        <option value="USA">United States</option>
+                        <option value="CAN">Canada</option>
+                        <option value="GBR">United Kingdom</option>
+                        <option value="FRA">France</option>
+                        <option value="DEU">Germany</option>
+                        <option value="JPN">Japan</option>
+                        <option value="AUS">Australia</option>
+                        <option value="Other">Other</option>
+                    </select>
+                </div>
+            </div>
+            
+            <div class="form-row">
+                <div class="field-group">
+                    <label class="field-label">
+                        <i class="fas fa-utensils"></i>
+                        Meal Preference
+                    </label>
+                    <select class="field-input" name="meal_preference[]">
+                        <option value="">No Preference</option>
+                        <option value="vegetarian">Vegetarian</option>
+                        <option value="vegan">Vegan</option>
+                        <option value="kosher">Kosher</option>
+                        <option value="halal">Halal</option>
+                        <option value="gluten_free">Gluten Free</option>
+                    </select>
+                </div>
+                
+                <div class="field-group">
+                    <label class="field-label">
+                        <i class="fas fa-wheelchair"></i>
+                        Special Assistance
+                    </label>
+                    <select class="field-input" name="special_assistance[]">
+                        <option value="">None</option>
+                        <option value="wheelchair">Wheelchair Assistance</option>
+                        <option value="mobility">Mobility Assistance</option>
+                        <option value="visual">Visual Assistance</option>
+                        <option value="hearing">Hearing Assistance</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+    </div>
+</template>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        initializePassengerForm();
+        loadBookingSummary();
+    });
+    
+    function initializePassengerForm() {
+        const searchData = getFromSession('searchData');
+        const selectedSeats = getFromSession('selectedSeats');
+        
+        if (!searchData || !selectedSeats) {
+            showToast('Missing booking information. Please start over.', 'error');
+            setTimeout(() => {
+                window.location.href = '/';
+            }, 2000);
+            return;
+        }
+        
+        const passengerCount = searchData.passengers || 1;
+        generatePassengerForms(passengerCount);
+        
+        // Form submission
+        document.getElementById('passengerForm').addEventListener('submit', handlePassengerFormSubmit);
+    }
+    
+    function generatePassengerForms(count) {
+        const container = document.getElementById('passengersContainer');
+        const template = document.getElementById('passengerFormTemplate');
+        
+        container.innerHTML = '';
+        
+        for (let i = 0; i < count; i++) {
+            const formCard = template.content.cloneNode(true);
+            const passengerCard = formCard.querySelector('.passenger-form-card');
+            
+            passengerCard.setAttribute('data-passenger-index', i);
+            passengerCard.querySelector('.passenger-number').textContent = i + 1;
+            
+            // Set default values for demo
+            const inputs = passengerCard.querySelectorAll('input, select');
+            inputs.forEach(input => {
+                if (input.name.includes('first_name')) {
+                    input.value = i === 0 ? 'John' : 'Jane';
+                } else if (input.name.includes('last_name')) {
+                    input.value = i === 0 ? 'Doe' : 'Smith';
+                } else if (input.name.includes('dob')) {
+                    const today = new Date();
+                    const age = i === 0 ? 30 : 25;
+                    const birthDate = new Date(today.getFullYear() - age, today.getMonth(), today.getDate());
+                    input.value = birthDate.toISOString().split('T')[0];
+                } else if (input.name.includes('gender')) {
+                    input.value = i === 0 ? 'M' : 'F';
+                } else if (input.name.includes('nationality')) {
+                    input.value = 'USA';
+                }
+            });
+            
+            container.appendChild(formCard);
+        }
+    }
+    
+    function loadBookingSummary() {
+        const searchData = getFromSession('searchData');
+        const selectedSeats = getFromSession('selectedSeats');
+        const selectedFlight = getFromSession('selectedFlight');
+        
+        if (selectedFlight) {
+            document.getElementById('selectedAirline').textContent = selectedFlight.airline;
+            document.getElementById('selectedFlightNumber').textContent = selectedFlight.flight_number;
+            document.getElementById('totalPrice').textContent = formatCurrency(selectedFlight.price);
+        }
+        
+        if (selectedSeats && selectedSeats.length > 0) {
+            const seatsList = document.getElementById('selectedSeatsList');
+            seatsList.innerHTML = selectedSeats.map(seat => `
+                <div class="seat-item">
+                    <span class="seat-number">${seat.seat_number}</span>
+                    <span class="seat-price">+${formatCurrency(seat.price_modifier)}</span>
+                </div>
+            `).join('');
+        }
+    }
+    
+    function handlePassengerFormSubmit(e) {
+        e.preventDefault();
+        
+        if (!validateForm(e.target)) {
+            return;
+        }
+        
+        const formData = new FormData(e.target);
+        const passengers = [];
+        
+        // Collect passenger data
+        const firstNames = formData.getAll('first_name[]');
+        const lastNames = formData.getAll('last_name[]');
+        const dobs = formData.getAll('dob[]');
+        const genders = formData.getAll('gender[]');
+        const passportNos = formData.getAll('passport_no[]');
+        const nationalities = formData.getAll('nationality[]');
+        
+        for (let i = 0; i < firstNames.length; i++) {
+            passengers.push({
+                first_name: firstNames[i],
+                last_name: lastNames[i],
+                dob: dobs[i],
+                gender: genders[i],
+                passport_no: passportNos[i] || null,
+                nationality: nationalities[i] || null
+            });
+        }
+        
+        // Save passenger data
+        saveToSession('passengerData', passengers);
+        
+        // Redirect to payment
+        window.location.href = '{{ url_for("main.payment") }}';
+    }
+</script>
+{% endblock %}

@@ -1,0 +1,209 @@
+{% extends "base.html" %}
+
+{% block title %}Search Results - Flight Booking{% endblock %}
+
+{% block content %}
+<div class="page-container">
+    <div class="container">
+        <div class="results-header">
+            <h1 class="page-title">Search Results</h1>
+            <div class="search-summary" id="searchSummary">
+                <!-- Will be populated by JavaScript -->
+            </div>
+        </div>
+        
+        <div class="results-layout">
+            <!-- Filters Sidebar -->
+            <aside class="filters-sidebar">
+                <div class="filter-section">
+                    <h3>Sort By</h3>
+                    <div class="sort-options">
+                        <label class="sort-option">
+                            <input type="radio" name="sort" value="price" checked>
+                            <span>Price</span>
+                        </label>
+                        <label class="sort-option">
+                            <input type="radio" name="sort" value="duration">
+                            <span>Duration</span>
+                        </label>
+                        <label class="sort-option">
+                            <input type="radio" name="sort" value="departure">
+                            <span>Departure Time</span>
+                        </label>
+                    </div>
+                </div>
+                
+                <div class="filter-section">
+                    <h3>Stops</h3>
+                    <div class="filter-options">
+                        <label class="filter-option">
+                            <input type="checkbox" name="stops" value="0" checked>
+                            <span>Non-stop</span>
+                        </label>
+                        <label class="filter-option">
+                            <input type="checkbox" name="stops" value="1">
+                            <span>1 Stop</span>
+                        </label>
+                        <label class="filter-option">
+                            <input type="checkbox" name="stops" value="2">
+                            <span>2+ Stops</span>
+                        </label>
+                    </div>
+                </div>
+                
+                <div class="filter-section">
+                    <h3>Airlines</h3>
+                    <div class="filter-options" id="airlineFilters">
+                        <!-- Will be populated by JavaScript -->
+                    </div>
+                </div>
+                
+                <div class="filter-section">
+                    <h3>Price Range</h3>
+                    <div class="price-range">
+                        <input type="range" id="priceRange" min="0" max="2000" value="2000">
+                        <div class="price-labels">
+                            <span>$0</span>
+                            <span id="maxPrice">$2000</span>
+                        </div>
+                    </div>
+                </div>
+            </aside>
+            
+            <!-- Results Main Area -->
+            <main class="results-main">
+                <div class="results-toolbar">
+                    <div class="results-count">
+                        <span id="resultsCount">0</span> flights found
+                    </div>
+                    <div class="view-toggle">
+                        <button class="view-btn active" data-view="list">
+                            <i class="fas fa-list"></i>
+                        </button>
+                        <button class="view-btn" data-view="grid">
+                            <i class="fas fa-th"></i>
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="results-container" id="resultsContainer">
+                    <!-- Loading skeleton -->
+                    <div class="loading-skeleton" id="loadingSkeleton">
+                        <div class="skeleton-card">
+                            <div class="skeleton-line"></div>
+                            <div class="skeleton-line"></div>
+                            <div class="skeleton-line"></div>
+                        </div>
+                        <div class="skeleton-card">
+                            <div class="skeleton-line"></div>
+                            <div class="skeleton-line"></div>
+                            <div class="skeleton-line"></div>
+                        </div>
+                        <div class="skeleton-card">
+                            <div class="skeleton-line"></div>
+                            <div class="skeleton-line"></div>
+                            <div class="skeleton-line"></div>
+                        </div>
+                    </div>
+                    
+                    <!-- Results will be populated here -->
+                </div>
+                
+                <div class="no-results" id="noResults" style="display: none;">
+                    <div class="no-results-content">
+                        <i class="fas fa-search"></i>
+                        <h3>No flights found</h3>
+                        <p>Try adjusting your search criteria or dates</p>
+                        <a href="{{ url_for('main.index') }}" class="btn btn-primary">
+                            <i class="fas fa-search"></i>
+                            Search Again
+                        </a>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+</div>
+
+<!-- Flight Card Template -->
+<template id="flightCardTemplate">
+    <div class="flight-card" data-flight-id="">
+        <div class="flight-header">
+            <div class="airline-info">
+                <div class="airline-logo">
+                    <i class="fas fa-plane"></i>
+                </div>
+                <div class="airline-details">
+                    <div class="airline-name"></div>
+                    <div class="flight-number"></div>
+                </div>
+            </div>
+            <div class="flight-price">
+                <div class="price-amount"></div>
+                <div class="price-per-person">per person</div>
+            </div>
+        </div>
+        
+        <div class="flight-body">
+            <div class="flight-route">
+                <div class="route-segment">
+                    <div class="time-info">
+                        <div class="departure-time"></div>
+                        <div class="departure-airport"></div>
+                        <div class="departure-date"></div>
+                    </div>
+                    <div class="route-details">
+                        <div class="duration"></div>
+                        <div class="route-line">
+                            <div class="route-dots">
+                                <span class="dot origin"></span>
+                                <span class="dot destination"></span>
+                            </div>
+                            <div class="route-path"></div>
+                        </div>
+                        <div class="stops-info"></div>
+                    </div>
+                    <div class="time-info">
+                        <div class="arrival-time"></div>
+                        <div class="arrival-airport"></div>
+                        <div class="arrival-date"></div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="flight-details">
+                <div class="detail-item">
+                    <i class="fas fa-couch"></i>
+                    <span class="detail-label">Class:</span>
+                    <span class="detail-value cabin-class"></span>
+                </div>
+                <div class="detail-item">
+                    <i class="fas fa-plane"></i>
+                    <span class="detail-label">Aircraft:</span>
+                    <span class="detail-value aircraft"></span>
+                </div>
+                <div class="detail-item">
+                    <i class="fas fa-users"></i>
+                    <span class="detail-label">Seats:</span>
+                    <span class="detail-value seats-available"></span>
+                </div>
+            </div>
+        </div>
+        
+        <div class="flight-footer">
+            <button class="btn btn-outline view-details">
+                <i class="fas fa-info-circle"></i>
+                View Details
+            </button>
+            <button class="btn btn-primary select-flight">
+                <i class="fas fa-check"></i>
+                Select Flight
+            </button>
+        </div>
+    </div>
+</template>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/results.js') }}"></script>
+{% endblock %}
