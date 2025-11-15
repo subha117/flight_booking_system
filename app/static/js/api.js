@@ -30,6 +30,11 @@ class FlightBookingAPI {
         const params = new URLSearchParams(searchParams);
         return await apiCall(`${this.baseURL}/flights/search?${params}`);
     }
+
+    async liveSearchFlights(searchParams) {
+        const params = new URLSearchParams(searchParams);
+        return await apiCall(`${this.baseURL}/flights/live-search?${params}`);
+    }
     
     async getFlight(flightId) {
         return await apiCall(`${this.baseURL}/flights/${flightId}`);

@@ -39,27 +39,35 @@ function loadSearchSummary() {
 }
 
 async function loadFlightResults() {
-    const urlParams = new URLSearchParams(window.location.search);
+    const searchData = getFromSession('searchData');
+    const liveResults = getFromSession('liveSearchResults');
     const resultsContainer = document.getElementById('resultsContainer');
     const loadingSkeleton = document.getElementById('loadingSkeleton');
     const noResults = document.getElementById('noResults');
-    
+
     // Show loading skeleton
     if (loadingSkeleton) {
         loadingSkeleton.style.display = 'block';
     }
-    
+
     try {
-        const searchParams = {
-            origin: urlParams.get('origin'),
-            destination: urlParams.get('destination'),
-            date: urlParams.get('date'),
-            pax: urlParams.get('pax') || 1,
-            class: urlParams.get('class') || 'ECONOMY',
-            oneway: urlParams.get('oneway') || 'false'
-        };
-        
-        const flights = await api.searchFlights(searchParams);
+        let flights;
+        if (searchData.tripType === 'live' && liveResults) {
+            flights = liveResults.flights;
+            // Clear live results from session storage so it's not used on a subsequent page load
+            removeFromSession('liveSearchResults');
+        } else {
+            const urlParams = new URLSearchParams(window.location.search);
+            const searchParams = {
+                origin: urlParams.get('origin'),
+                destination: urlParams.get('destination'),
+                date: urlParams.get('date'),
+                pax: urlParams.get('pax') || 1,
+                class: urlParams.get('class') || 'ECONOMY',
+                oneway: urlParams.get('oneway') || 'false'
+            };
+            flights = await api.searchFlights(searchParams);
+        }
         
         // Hide loading skeleton
         if (loadingSkeleton) {

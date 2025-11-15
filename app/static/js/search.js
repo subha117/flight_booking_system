@@ -68,6 +68,17 @@ function handleSearch(e) {
     }
     
     const formData = new FormData(e.target);
+    const tripType = getTripType();
+
+    if (tripType === 'live') {
+        handleLiveSearch(e.target);
+    } else {
+        handleStandardSearch(e.target);
+    }
+}
+
+function handleStandardSearch(form) {
+    const formData = new FormData(form);
     const searchParams = {
         origin: document.getElementById('originId').value,
         destination: document.getElementById('destinationId').value,
@@ -76,21 +87,47 @@ function handleSearch(e) {
         class: formData.get('cabin_class'),
         oneway: getTripType() === 'oneway' ? 'true' : 'false'
     };
-    
+
     if (getTripType() === 'roundtrip') {
         searchParams.return_date = formData.get('return_date');
     }
-    
+
     // Save search data to session
     saveToSession('searchData', {
         ...searchParams,
         passengers: getTotalPassengers(),
         tripType: getTripType()
     });
-    
+
     // Redirect to results page
     const params = new URLSearchParams(searchParams);
     window.location.href = `/results?${params}`;
+}
+
+async function handleLiveSearch(form) {
+    const formData = new FormData(form);
+    const searchParams = {
+        origin: document.getElementById('originId').value,
+        destination: document.getElementById('destinationId').value,
+        date: formData.get('depart_date'),
+        return_date: getTripType() === 'roundtrip' ? formData.get('return_date') : null,
+        adults: document.querySelector('[data-type="adults"]').textContent,
+        class: formData.get('cabin_class')
+    };
+
+    try {
+        const results = await api.liveSearchFlights(searchParams);
+        saveToSession('liveSearchResults', results);
+        saveToSession('searchData', {
+            ...searchParams,
+            passengers: getTotalPassengers(),
+            tripType: 'live'
+        });
+        window.location.href = '/results';
+    } catch (error) {
+        console.error('Error during live search:', error);
+        // You might want to show an error message to the user here
+    }
 }
 
 async function handleOriginInput(e) {
