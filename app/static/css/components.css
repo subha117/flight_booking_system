@@ -23,6 +23,10 @@
   cursor: not-allowed;
 }
 
+.btn:active {
+  transform: translateY(0) scale(0.95);
+}
+
 .btn-primary {
   background: var(--grad-primary);
   color: white;
@@ -140,8 +144,8 @@
   padding: 0 var(--space-2);
 }
 
-.field-floating .field-input:focus + .field-label,
-.field-floating .field-input:not(:placeholder-shown) + .field-label {
+.field-floating .field-input:focus+.field-label,
+.field-floating .field-input:not(:placeholder-shown)+.field-label {
   top: -8px;
   font-size: var(--font-size-sm);
   color: var(--color-primary);
@@ -593,41 +597,190 @@
   font-weight: var(--font-weight-semibold);
 }
 
+/* Class Selector */
+.class-selector {
+  position: relative;
+}
+
+.class-button {
+  width: 100%;
+  padding: var(--space-3) var(--space-4);
+  border: 2px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  color: var(--color-text);
+  cursor: pointer;
+  transition: all var(--transition-fast);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.class-button:hover {
+  border-color: var(--color-primary);
+}
+
+.class-dropdown {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-lg);
+  padding: var(--space-2);
+  z-index: var(--z-dropdown);
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(-10px);
+  transition: all var(--transition-fast);
+}
+
+.class-dropdown.active {
+  opacity: 1;
+  visibility: visible;
+  transform: translateY(0);
+}
+
+.class-option {
+  padding: var(--space-3) var(--space-4);
+  cursor: pointer;
+  transition: background var(--transition-fast);
+  border-radius: var(--radius-md);
+  color: var(--color-text);
+}
+
+.class-option:hover {
+  background: var(--color-surface-elevated);
+}
+
+.class-option.selected {
+  background: var(--color-primary);
+  color: white;
+}
+
 /* Responsive */
 @media (max-width: 768px) {
   .search-fields {
     grid-template-columns: 1fr;
   }
-  
+
   .swap-button {
     align-self: center;
     margin: var(--space-2) 0;
   }
-  
+
   .flight-header {
     flex-direction: column;
     gap: var(--space-4);
   }
-  
+
   .flight-price {
     text-align: left;
   }
-  
+
   .route-segment {
     flex-direction: column;
     gap: var(--space-2);
   }
-  
+
   .route-details {
     order: -1;
   }
-  
+
   .flight-details {
     flex-direction: column;
     gap: var(--space-2);
   }
-  
+
   .flight-footer {
     flex-direction: column;
   }
+}
+
+/* Liquid Glass Animation */
+.btn,
+.search-button,
+.passenger-button,
+.class-button,
+.swap-button,
+.view-btn,
+.btn-icon {
+  position: relative;
+  overflow: hidden;
+  z-index: 1;
+  transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+.btn::before,
+.search-button::before,
+.passenger-button::before,
+.class-button::before,
+.swap-button::before,
+.view-btn::before,
+.btn-icon::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg,
+      transparent,
+      rgba(255, 255, 255, 0.4),
+      transparent);
+  transition: 0.6s;
+  z-index: -1;
+}
+
+.btn:hover::before,
+.search-button:hover::before,
+.passenger-button:hover::before,
+.class-button:hover::before,
+.swap-button:hover::before,
+.view-btn:hover::before,
+.btn-icon:hover::before {
+  left: 100%;
+}
+
+.btn:hover,
+.search-button:hover,
+.passenger-button:hover,
+.class-button:hover,
+.swap-button:hover,
+.view-btn:hover,
+.btn-icon:hover {
+  transform: translateY(-3px) scale(1.02);
+  box-shadow:
+    0 8px 25px rgba(0, 0, 0, 0.2),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.2);
+  backdrop-filter: blur(5px);
+}
+
+/* Autocomplete Enhanced Styles */
+.airport-row-main {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 2px;
+}
+
+.airport-city {
+  font-weight: 600;
+  color: var(--color-text);
+}
+
+.airport-code-badge {
+  background: rgba(26, 115, 232, 0.1);
+  color: var(--color-primary);
+  padding: 2px 6px;
+  border-radius: 4px;
+  font-size: 0.8em;
+  font-weight: 700;
+}
+
+.airport-row-sub {
+  font-size: 0.85em;
+  color: var(--color-text-muted);
 }

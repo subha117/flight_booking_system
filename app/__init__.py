@@ -48,6 +48,7 @@ def create_app():
     app.register_blueprint(auth_bp, url_prefix='/auth')
     
     from app.blueprints.api import bp as api_bp
+    csrf.exempt(api_bp)  # Exempt API from CSRF as it's a REST API
     app.register_blueprint(api_bp, url_prefix='/api')
     
     from app.blueprints.admin import bp as admin_bp

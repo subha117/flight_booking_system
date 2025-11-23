@@ -13,7 +13,7 @@
             <h1 class="success-title">Booking Confirmed!</h1>
             <p class="success-message">Your flight has been successfully booked</p>
         </div>
-        
+
         <!-- Booking Confirmation Card -->
         <div class="confirmation-card">
             <div class="confirmation-header">
@@ -34,7 +34,7 @@
                     </div>
                 </div>
             </div>
-            
+
             <div class="confirmation-body">
                 <!-- Flight Details -->
                 <div class="confirmation-section">
@@ -52,20 +52,23 @@
                                 </div>
                             </div>
                             <div class="flight-price">
-                                <div class="price-amount">${{ "%.2f"|format(booking_flight.price) }}</div>
+                                <div class="price-amount">₹{{ "%.2f"|format(booking_flight.price) }}</div>
                                 <div class="price-per-person">per person</div>
                             </div>
                         </div>
-                        
+
                         <div class="flight-route">
                             <div class="route-segment">
                                 <div class="time-info">
-                                    <div class="departure-time">{{ booking_flight.flight.depart_dt.strftime('%H:%M') }}</div>
+                                    <div class="departure-time">{{ booking_flight.flight.depart_dt.strftime('%H:%M') }}
+                                    </div>
                                     <div class="departure-airport">{{ booking_flight.flight.origin_airport.code }}</div>
-                                    <div class="departure-date">{{ booking_flight.flight.depart_dt.strftime('%b %d, %Y') }}</div>
+                                    <div class="departure-date">{{ booking_flight.flight.depart_dt.strftime('%b %d, %Y')
+                                        }}</div>
                                 </div>
                                 <div class="route-details">
-                                    <div class="duration">{{ booking_flight.flight.duration_min // 60 }}h {{ booking_flight.flight.duration_min % 60 }}m</div>
+                                    <div class="duration">{{ booking_flight.flight.duration_min // 60 }}h {{
+                                        booking_flight.flight.duration_min % 60 }}m</div>
                                     <div class="route-line">
                                         <div class="route-dots">
                                             <span class="dot origin"></span>
@@ -76,13 +79,16 @@
                                     <div class="stops-info">Direct</div>
                                 </div>
                                 <div class="time-info">
-                                    <div class="arrival-time">{{ booking_flight.flight.arrive_dt.strftime('%H:%M') }}</div>
-                                    <div class="arrival-airport">{{ booking_flight.flight.destination_airport.code }}</div>
-                                    <div class="arrival-date">{{ booking_flight.flight.arrive_dt.strftime('%b %d, %Y') }}</div>
+                                    <div class="arrival-time">{{ booking_flight.flight.arrive_dt.strftime('%H:%M') }}
+                                    </div>
+                                    <div class="arrival-airport">{{ booking_flight.flight.destination_airport.code }}
+                                    </div>
+                                    <div class="arrival-date">{{ booking_flight.flight.arrive_dt.strftime('%b %d, %Y')
+                                        }}</div>
                                 </div>
                             </div>
                         </div>
-                        
+
                         {% if booking_flight.seat %}
                         <div class="seat-info">
                             <div class="seat-detail">
@@ -95,7 +101,7 @@
                     </div>
                     {% endfor %}
                 </div>
-                
+
                 <!-- Passenger Details -->
                 <div class="confirmation-section">
                     <h3>Passenger Details</h3>
@@ -113,19 +119,19 @@
                             </div>
                             <div class="passenger-seat">
                                 {% for booking_flight in booking.booking_flights %}
-                                    {% if booking_flight.seat %}
-                                    <div class="seat-assignment">
-                                        <span class="seat-number">{{ booking_flight.seat.seat_number }}</span>
-                                        <span class="seat-class">{{ booking_flight.seat.cabin_class }}</span>
-                                    </div>
-                                    {% endif %}
+                                {% if booking_flight.seat %}
+                                <div class="seat-assignment">
+                                    <span class="seat-number">{{ booking_flight.seat.seat_number }}</span>
+                                    <span class="seat-class">{{ booking_flight.seat.cabin_class }}</span>
+                                </div>
+                                {% endif %}
                                 {% endfor %}
                             </div>
                         </div>
                         {% endfor %}
                     </div>
                 </div>
-                
+
                 <!-- Payment Details -->
                 <div class="confirmation-section">
                     <h3>Payment Details</h3>
@@ -137,7 +143,7 @@
                             </div>
                             <div class="payment-amount">
                                 <span class="amount-label">Total Paid:</span>
-                                <span class="amount-value">${{ "%.2f"|format(booking.total_price) }}</span>
+                                <span class="amount-value">₹{{ "%.2f"|format(booking.total_price) }}</span>
                             </div>
                         </div>
                         <div class="payment-status">
@@ -149,7 +155,7 @@
                     </div>
                 </div>
             </div>
-            
+
             <div class="confirmation-footer">
                 <div class="confirmation-actions">
                     <button class="btn btn-outline" onclick="printConfirmation()">
@@ -165,13 +171,14 @@
                         View Dashboard
                     </button>
                 </div>
-                
+
                 <div class="confirmation-note">
-                    <p><i class="fas fa-info-circle"></i> A confirmation email has been sent to your registered email address.</p>
+                    <p><i class="fas fa-info-circle"></i> A confirmation email has been sent to your registered email
+                        address.</p>
                 </div>
             </div>
         </div>
-        
+
         <!-- Important Information -->
         <div class="important-info-card">
             <h3>Important Information</h3>
@@ -182,37 +189,41 @@
                     </div>
                     <div class="info-content">
                         <h4>Check-in</h4>
-                        <p>Online check-in opens 24 hours before departure. Arrive at the airport at least 2 hours before domestic flights and 3 hours before international flights.</p>
+                        <p>Online check-in opens 24 hours before departure. Arrive at the airport at least 2 hours
+                            before domestic flights and 3 hours before international flights.</p>
                     </div>
                 </div>
-                
+
                 <div class="info-item">
                     <div class="info-icon">
                         <i class="fas fa-suitcase"></i>
                     </div>
                     <div class="info-content">
                         <h4>Baggage</h4>
-                        <p>Check your airline's baggage policy for size and weight restrictions. Additional baggage fees may apply.</p>
+                        <p>Check your airline's baggage policy for size and weight restrictions. Additional baggage fees
+                            may apply.</p>
                     </div>
                 </div>
-                
+
                 <div class="info-item">
                     <div class="info-icon">
                         <i class="fas fa-id-card"></i>
                     </div>
                     <div class="info-content">
                         <h4>Travel Documents</h4>
-                        <p>Bring a valid government-issued photo ID for domestic flights and a passport for international flights.</p>
+                        <p>Bring a valid government-issued photo ID for domestic flights and a passport for
+                            international flights.</p>
                     </div>
                 </div>
-                
+
                 <div class="info-item">
                     <div class="info-icon">
                         <i class="fas fa-phone"></i>
                     </div>
                     <div class="info-content">
                         <h4>Customer Support</h4>
-                        <p>For any questions or changes to your booking, contact our customer support team at 1-800-FLIGHT.</p>
+                        <p>For any questions or changes to your booking, contact our customer support team at
+                            1-800-FLIGHT.</p>
                     </div>
                 </div>
             </div>
@@ -223,19 +234,19 @@
 
 {% block extra_js %}
 <script>
-    document.addEventListener('DOMContentLoaded', function() {
+    document.addEventListener('DOMContentLoaded', function () {
         // Trigger success animation
         setTimeout(() => {
             document.querySelector('.success-animation').classList.add('fade-in');
         }, 100);
-        
+
         // Clear session data
         removeFromSession('searchData');
         removeFromSession('selectedFlight');
         removeFromSession('selectedSeats');
         removeFromSession('passengerData');
     });
-    
+
     function copyPNR(pnr) {
         navigator.clipboard.writeText(pnr).then(() => {
             showToast('PNR copied to clipboard!', 'success');
@@ -243,11 +254,11 @@
             showToast('Failed to copy PNR', 'error');
         });
     }
-    
+
     function printConfirmation() {
         window.print();
     }
-    
+
     function addToCalendar() {
         // This would integrate with calendar APIs
         showToast('Calendar integration coming soon!', 'info');
@@ -255,22 +266,23 @@
 </script>
 
 <style>
-@media print {
-    .navbar,
-    .footer,
-    .confirmation-actions,
-    .btn {
-        display: none !important;
+    @media print {
+
+        .navbar,
+        .footer,
+        .confirmation-actions,
+        .btn {
+            display: none !important;
+        }
+
+        .confirmation-card {
+            box-shadow: none !important;
+            border: 1px solid #ccc !important;
+        }
+
+        .page-container {
+            padding: 0 !important;
+        }
     }
-    
-    .confirmation-card {
-        box-shadow: none !important;
-        border: 1px solid #ccc !important;
-    }
-    
-    .page-container {
-        padding: 0 !important;
-    }
-}
 </style>
 {% endblock %}

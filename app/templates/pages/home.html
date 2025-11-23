@@ -14,17 +14,14 @@
                 <i class="fas fa-plane"></i>
             </div>
         </div>
-        
+
         <div class="hero-content">
-            <div class="hero-text">
+            <div class="hero-text centered">
                 <h1 class="hero-title fade-in-up">
-                    Find Your Perfect Flight
+                    Booking Flights
                 </h1>
-                <p class="hero-subtitle fade-in-up" style="animation-delay: 0.1s">
-                    Book flights to destinations worldwide with ease and confidence
-                </p>
             </div>
-            
+
             <!-- Search Form -->
             <div class="search-container fade-in-up" style="animation-delay: 0.2s">
                 <form class="search-form" id="searchForm">
@@ -42,7 +39,7 @@
                             Live Search
                         </button>
                     </div>
-                    
+
                     <div class="search-fields">
                         <div class="field-group">
                             <label class="field-label">
@@ -50,61 +47,46 @@
                                 From
                             </label>
                             <div class="autocomplete-container">
-                                <input type="text" 
-                                       class="field-input" 
-                                       id="originInput" 
-                                       placeholder="Departure city or airport"
-                                       autocomplete="off"
-                                       required>
+                                <input type="text" class="field-input" id="originInput"
+                                    placeholder="Departure city or airport" autocomplete="off" required>
                                 <div class="autocomplete-dropdown" id="originDropdown"></div>
                             </div>
                             <input type="hidden" id="originId" name="origin">
                         </div>
-                        
+
                         <button type="button" class="swap-button" id="swapButton">
                             <i class="fas fa-exchange-alt"></i>
                         </button>
-                        
+
                         <div class="field-group">
                             <label class="field-label">
                                 <i class="fas fa-plane-arrival"></i>
                                 To
                             </label>
                             <div class="autocomplete-container">
-                                <input type="text" 
-                                       class="field-input" 
-                                       id="destinationInput" 
-                                       placeholder="Destination city or airport"
-                                       autocomplete="off"
-                                       required>
+                                <input type="text" class="field-input" id="destinationInput"
+                                    placeholder="Destination city or airport" autocomplete="off" required>
                                 <div class="autocomplete-dropdown" id="destinationDropdown"></div>
                             </div>
                             <input type="hidden" id="destinationId" name="destination">
                         </div>
-                        
+
                         <div class="field-group">
                             <label class="field-label">
                                 <i class="fas fa-calendar-alt"></i>
                                 Departure
                             </label>
-                            <input type="date" 
-                                   class="field-input" 
-                                   id="departDate" 
-                                   name="depart_date"
-                                   required>
+                            <input type="date" class="field-input" id="departDate" name="depart_date" required>
                         </div>
-                        
+
                         <div class="field-group" id="returnDateGroup">
                             <label class="field-label">
                                 <i class="fas fa-calendar-alt"></i>
                                 Return
                             </label>
-                            <input type="date" 
-                                   class="field-input" 
-                                   id="returnDate" 
-                                   name="return_date">
+                            <input type="date" class="field-input" id="returnDate" name="return_date">
                         </div>
-                        
+
                         <div class="field-group">
                             <label class="field-label">
                                 <i class="fas fa-users"></i>
@@ -127,7 +109,8 @@
                                     <div class="passenger-option">
                                         <label>Children (2-11)</label>
                                         <div class="passenger-controls">
-                                            <button type="button" class="passenger-minus" data-type="children">-</button>
+                                            <button type="button" class="passenger-minus"
+                                                data-type="children">-</button>
                                             <span class="passenger-value" data-type="children">0</span>
                                             <button type="button" class="passenger-plus" data-type="children">+</button>
                                         </div>
@@ -143,20 +126,27 @@
                                 </div>
                             </div>
                         </div>
-                        
+
                         <div class="field-group">
                             <label class="field-label">
                                 <i class="fas fa-couch"></i>
                                 Class
                             </label>
-                            <select class="field-input" id="cabinClass" name="cabin_class">
-                                <option value="ECONOMY">Economy</option>
-                                <option value="PREMIUM">Premium Economy</option>
-                                <option value="BUSINESS">Business</option>
-                            </select>
+                            <div class="class-selector">
+                                <button type="button" class="class-button" id="classButton">
+                                    <span id="selectedClass">Economy</span>
+                                    <i class="fas fa-chevron-down"></i>
+                                </button>
+                                <div class="class-dropdown" id="classDropdown">
+                                    <div class="class-option selected" data-value="ECONOMY">Economy</div>
+                                    <div class="class-option" data-value="PREMIUM">Premium Economy</div>
+                                    <div class="class-option" data-value="BUSINESS">Business</div>
+                                </div>
+                                <input type="hidden" id="cabinClass" name="cabin_class" value="ECONOMY">
+                            </div>
                         </div>
                     </div>
-                    
+
                     <button type="submit" class="search-button">
                         <i class="fas fa-search"></i>
                         Search Flights
@@ -165,7 +155,7 @@
             </div>
         </div>
     </section>
-    
+
     <!-- Popular Routes -->
     <section class="popular-routes">
         <div class="container">
@@ -178,7 +168,7 @@
                             <i class="fas fa-plane"></i>
                             <span class="route-city">Los Angeles</span>
                         </div>
-                        <div class="route-price">From $299</div>
+                        <div class="route-price">From ₹24,999</div>
                     </div>
                 </div>
                 <div class="route-card">
@@ -188,7 +178,7 @@
                             <i class="fas fa-plane"></i>
                             <span class="route-city">Paris</span>
                         </div>
-                        <div class="route-price">From $199</div>
+                        <div class="route-price">From ₹16,599</div>
                     </div>
                 </div>
                 <div class="route-card">
@@ -198,7 +188,7 @@
                             <i class="fas fa-plane"></i>
                             <span class="route-city">Seoul</span>
                         </div>
-                        <div class="route-price">From $399</div>
+                        <div class="route-price">From ₹33,199</div>
                     </div>
                 </div>
                 <div class="route-card">
@@ -208,13 +198,13 @@
                             <i class="fas fa-plane"></i>
                             <span class="route-city">Singapore</span>
                         </div>
-                        <div class="route-price">From $349</div>
+                        <div class="route-price">From ₹28,999</div>
                     </div>
                 </div>
             </div>
         </div>
     </section>
-    
+
     <!-- Features -->
     <section class="features-section">
         <div class="container">

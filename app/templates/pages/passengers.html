@@ -17,7 +17,7 @@
             <i class="fas fa-chevron-right"></i>
             <span>Passenger Details</span>
         </nav>
-        
+
         <!-- Booking Progress -->
         <div class="booking-progress">
             <div class="progress-step completed">
@@ -41,7 +41,7 @@
                 <div class="step-label">Payment</div>
             </div>
         </div>
-        
+
         <div class="passenger-details-layout">
             <!-- Flight Summary -->
             <div class="flight-summary-card">
@@ -56,11 +56,11 @@
                         </div>
                     </div>
                     <div class="flight-price">
-                        <div class="price-amount" id="totalPrice">$299.00</div>
+                        <div class="price-amount" id="totalPrice">₹299.00</div>
                         <div class="price-per-person">total</div>
                     </div>
                 </div>
-                
+
                 <div class="flight-route">
                     <div class="route-segment">
                         <div class="time-info">
@@ -83,7 +83,7 @@
                         </div>
                     </div>
                 </div>
-                
+
                 <div class="selected-seats-summary">
                     <h4>Selected Seats</h4>
                     <div class="seats-list" id="selectedSeatsList">
@@ -91,19 +91,19 @@
                     </div>
                 </div>
             </div>
-            
+
             <!-- Passenger Forms -->
             <div class="passenger-forms-container">
                 <div class="passenger-forms-header">
                     <h2>Passenger Information</h2>
                     <p>Please provide details for each passenger</p>
                 </div>
-                
+
                 <form class="passenger-form" id="passengerForm">
                     <div class="passengers-container" id="passengersContainer">
                         <!-- Passenger forms will be generated here -->
                     </div>
-                    
+
                     <div class="form-actions">
                         <button type="button" class="btn btn-outline" onclick="history.back()">
                             <i class="fas fa-arrow-left"></i>
@@ -130,7 +130,7 @@
                 <span>Adult</span>
             </div>
         </div>
-        
+
         <div class="passenger-form-body">
             <div class="form-row">
                 <div class="field-group">
@@ -138,38 +138,27 @@
                         <i class="fas fa-user"></i>
                         First Name *
                     </label>
-                    <input type="text" 
-                           class="field-input" 
-                           name="first_name[]" 
-                           placeholder="Enter first name"
-                           required>
+                    <input type="text" class="field-input" name="first_name[]" placeholder="Enter first name" required>
                 </div>
-                
+
                 <div class="field-group">
                     <label class="field-label">
                         <i class="fas fa-user"></i>
                         Last Name *
                     </label>
-                    <input type="text" 
-                           class="field-input" 
-                           name="last_name[]" 
-                           placeholder="Enter last name"
-                           required>
+                    <input type="text" class="field-input" name="last_name[]" placeholder="Enter last name" required>
                 </div>
             </div>
-            
+
             <div class="form-row">
                 <div class="field-group">
                     <label class="field-label">
                         <i class="fas fa-calendar"></i>
                         Date of Birth *
                     </label>
-                    <input type="date" 
-                           class="field-input" 
-                           name="dob[]" 
-                           required>
+                    <input type="date" class="field-input" name="dob[]" required>
                 </div>
-                
+
                 <div class="field-group">
                     <label class="field-label">
                         <i class="fas fa-venus-mars"></i>
@@ -183,19 +172,16 @@
                     </select>
                 </div>
             </div>
-            
+
             <div class="form-row">
                 <div class="field-group">
                     <label class="field-label">
                         <i class="fas fa-passport"></i>
                         Passport Number
                     </label>
-                    <input type="text" 
-                           class="field-input" 
-                           name="passport_no[]" 
-                           placeholder="Enter passport number">
+                    <input type="text" class="field-input" name="passport_no[]" placeholder="Enter passport number">
                 </div>
-                
+
                 <div class="field-group">
                     <label class="field-label">
                         <i class="fas fa-flag"></i>
@@ -214,7 +200,7 @@
                     </select>
                 </div>
             </div>
-            
+
             <div class="form-row">
                 <div class="field-group">
                     <label class="field-label">
@@ -230,7 +216,7 @@
                         <option value="gluten_free">Gluten Free</option>
                     </select>
                 </div>
-                
+
                 <div class="field-group">
                     <label class="field-label">
                         <i class="fas fa-wheelchair"></i>
@@ -252,15 +238,15 @@
 
 {% block extra_js %}
 <script>
-    document.addEventListener('DOMContentLoaded', function() {
+    document.addEventListener('DOMContentLoaded', function () {
         initializePassengerForm();
         loadBookingSummary();
     });
-    
+
     function initializePassengerForm() {
         const searchData = getFromSession('searchData');
         const selectedSeats = getFromSession('selectedSeats');
-        
+
         if (!searchData || !selectedSeats) {
             showToast('Missing booking information. Please start over.', 'error');
             setTimeout(() => {
@@ -268,27 +254,27 @@
             }, 2000);
             return;
         }
-        
+
         const passengerCount = searchData.passengers || 1;
         generatePassengerForms(passengerCount);
-        
+
         // Form submission
         document.getElementById('passengerForm').addEventListener('submit', handlePassengerFormSubmit);
     }
-    
+
     function generatePassengerForms(count) {
         const container = document.getElementById('passengersContainer');
         const template = document.getElementById('passengerFormTemplate');
-        
+
         container.innerHTML = '';
-        
+
         for (let i = 0; i < count; i++) {
             const formCard = template.content.cloneNode(true);
             const passengerCard = formCard.querySelector('.passenger-form-card');
-            
+
             passengerCard.setAttribute('data-passenger-index', i);
             passengerCard.querySelector('.passenger-number').textContent = i + 1;
-            
+
             // Set default values for demo
             const inputs = passengerCard.querySelectorAll('input, select');
             inputs.forEach(input => {
@@ -307,43 +293,43 @@
                     input.value = 'USA';
                 }
             });
-            
+
             container.appendChild(formCard);
         }
     }
-    
+
     function loadBookingSummary() {
         const searchData = getFromSession('searchData');
         const selectedSeats = getFromSession('selectedSeats');
         const selectedFlight = getFromSession('selectedFlight');
-        
+
         if (selectedFlight) {
             document.getElementById('selectedAirline').textContent = selectedFlight.airline;
             document.getElementById('selectedFlightNumber').textContent = selectedFlight.flight_number;
             document.getElementById('totalPrice').textContent = formatCurrency(selectedFlight.price);
         }
-        
+
         if (selectedSeats && selectedSeats.length > 0) {
             const seatsList = document.getElementById('selectedSeatsList');
             seatsList.innerHTML = selectedSeats.map(seat => `
                 <div class="seat-item">
                     <span class="seat-number">${seat.seat_number}</span>
-                    <span class="seat-price">+${formatCurrency(seat.price_modifier)}</span>
+                    <span class="seat-price">+₹${formatCurrency(seat.price_modifier)}</span>
                 </div>
             `).join('');
         }
     }
-    
+
     function handlePassengerFormSubmit(e) {
         e.preventDefault();
-        
+
         if (!validateForm(e.target)) {
             return;
         }
-        
+
         const formData = new FormData(e.target);
         const passengers = [];
-        
+
         // Collect passenger data
         const firstNames = formData.getAll('first_name[]');
         const lastNames = formData.getAll('last_name[]');
@@ -351,7 +337,7 @@
         const genders = formData.getAll('gender[]');
         const passportNos = formData.getAll('passport_no[]');
         const nationalities = formData.getAll('nationality[]');
-        
+
         for (let i = 0; i < firstNames.length; i++) {
             passengers.push({
                 first_name: firstNames[i],
@@ -362,10 +348,10 @@
                 nationality: nationalities[i] || null
             });
         }
-        
+
         // Save passenger data
         saveToSession('passengerData', passengers);
-        
+
         // Redirect to payment
         window.location.href = '{{ url_for("main.payment") }}';
     }

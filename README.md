@@ -1,314 +1,145 @@
-# my_repo
 # Flight Booking Web App
 
-A production-ready Flight Booking Web Application built with Python Flask, MySQL, HTML, CSS, and vanilla JavaScript. Features smooth animations, comprehensive booking flow, and modern UI/UX design.
+![Demo Screenshot](https://raw.githubusercontent.com/your-repo/flight_booking_clg/main/docs/demo.png)
 
-## Features
+A **production‑ready** flight booking application built with **Flask**, **MySQL**, **HTML**, **CSS**, and **vanilla JavaScript**. It showcases a premium *liquid‑glass* UI with smooth micro‑interactions, a powerful search experience, and a complete booking flow.
+
+---
+
+## ✨ Highlights
 
 ### Core Functionality
-- **End-to-end flight booking**: Search flights, view results, select seats, enter passenger details, mock payment, and booking confirmation
-- **User authentication**: Secure login/signup with password hashing
-- **User dashboard**: View bookings, manage profile, booking history
-- **Admin panel**: Manage flights, airports, and bookings
-- **Responsive design**: Works seamlessly on desktop, tablet, and mobile
+- **End‑to‑end flight booking** – search, select seats, enter passenger details, mock payment, and receive a booking confirmation.
+- **Enhanced search UI** – autocomplete highlights matching text, custom cabin‑class dropdown, and robust passenger validation (max 9 passengers, infant‑on‑lap logic).
+- **User authentication** – secure login/sign‑up with password hashing.
+- **Dashboard** – view and manage bookings, profile, and booking history.
+- **Admin panel** – manage flights, airports, and bookings.
 
-### UI/UX Features
-- **Smooth animations**: Page transitions, micro-interactions, and loading states
-- **Dark/Light theme**: Toggle between themes with system preference detection
-- **Modern design system**: Consistent colors, typography, and spacing
-- **Accessibility**: High contrast ratios, keyboard navigation, ARIA labels
-- **Interactive seat selection**: Visual seat map with real-time availability
+### UI/UX Excellence
+- **Liquid‑glass theme** – glassmorphism effects across pages (home, results, dashboard, flight detail) with animated buttons.
+- **Micro‑interactions** – hover effects, button animations, and smooth page transitions.
+- **Responsive design** – works flawlessly on desktop, tablet, and mobile.
+- **Accessibility** – high contrast, keyboard navigation, ARIA labels.
 
-### Technical Features
-- **REST API**: JSON endpoints for async operations
-- **Server-side rendering**: Jinja2 templates with Flask
-- **Database**: MySQL with SQLAlchemy ORM and migrations
-- **Security**: CSRF protection, input validation, secure sessions
-- **Testing**: Unit and integration tests with pytest
+### Technical Stack
+- **Backend**: Python 3.11+, Flask, SQLAlchemy, Flask‑Migrate, Flask‑Login, Flask‑WTF, PyMySQL.
+- **Frontend**: HTML5, CSS3 (custom design system with CSS variables), vanilla ES6+ JavaScript, Font Awesome 6.
+- **Database**: MySQL 8+ with ORM migrations.
+- **Testing**: Pytest with unit, integration, and end‑to‑end tests.
 
-## Tech Stack
+---
 
-### Backend
-- **Python 3.11+**
-- **Flask** - Web framework
-- **SQLAlchemy** - ORM
-- **Flask-Migrate** - Database migrations
-- **Flask-Login** - User authentication
-- **Flask-WTF** - Form handling and CSRF protection
-- **PyMySQL** - MySQL database connector
-- **python-dotenv** - Environment variables
-
-### Frontend
-- **HTML5** - Semantic markup
-- **CSS3** - Custom design system with CSS variables
-- **Vanilla JavaScript** - ES6+ modules
-- **Font Awesome 6** - Icons
-- **Responsive design** - Mobile-first approach
-
-### Database
-- **MySQL** - Primary database
-- **SQLAlchemy** - ORM and migrations
-
-## Installation & Setup
+## 📦 Installation & Setup
 
 ### Prerequisites
-- Python 3.11 or higher
-- MySQL 8.0 or higher
+- Python 3.11+ 
+- MySQL 8+ 
 - Git
 
-### 1. Clone the Repository
+### Steps
 ```bash
-git clone <repository-url>
-cd flight_booking
-```
+# 1. Clone the repository
+git clone <repository‑url>
+cd flight_booking_clg/flight_booking_system
 
-### 2. Create Virtual Environment
-```bash
+# 2. Create a virtual environment
 python -m venv venv
-source venv/bin/activate  # On Windows: venv\Scripts\activate
-```
+source venv/bin/activate   # Windows: venv\Scripts\activate
 
-### 3. Install Dependencies
-```bash
+# 3. Install dependencies
 pip install -r requirements.txt
-```
 
-### 4. Environment Configuration
-```bash
+# 4. Configure environment variables
 cp env.example .env
-```
+# Edit .env with your credentials (FLASK_APP=app, SECRET_KEY, DATABASE_URL, etc.)
 
-Edit `.env` file with your configuration:
-```env
-FLASK_APP=app
-FLASK_ENV=development
-SECRET_KEY=your-secret-key-change-in-production
-DATABASE_URL=mysql+pymysql://root:password@localhost/flight_booking
-MAIL_SERVER=smtp.gmail.com
-MAIL_PORT=587
-MAIL_USE_TLS=True
-MAIL_USERNAME=your-email@gmail.com
-MAIL_PASSWORD=your-app-password
-```
-
-### 5. Database Setup
-```bash
-# Create MySQL database
-mysql -u root -p
-CREATE DATABASE flight_booking;
-exit
-
-# Initialize and run migrations
+# 5. Set up the database
+mysql -u root -p -e "CREATE DATABASE flight_booking;"
 flask db init
 flask db migrate -m "Initial migration"
 flask db upgrade
-```
 
-### 6. Load Sample Data
-```bash
+# 6. Load sample data
 python seeds/load_sample_data.py
-```
 
-### 7. Run the Application
-```bash
+# 7. Run the app
 flask run
 ```
+The app will be available at **http://localhost:5000**.
 
-The application will be available at `http://localhost:5000`
+---
 
-## Project Structure
-
+## 🗂 Project Structure
 ```
-flight_booking/
-├── app/
-│   ├── __init__.py              # Flask app factory
-│   ├── models/                  # SQLAlchemy models
-│   │   ├── __init__.py
-│   │   ├── users.py
-│   │   ├── airports.py
-│   │   ├── flights.py
-│   │   ├── seats.py
-│   │   ├── bookings.py
-│   │   └── payments.py
-│   ├── blueprints/              # Flask blueprints
-│   │   ├── main/
-│   │   │   └── routes.py
-│   │   ├── auth/
-│   │   │   └── routes.py
-│   │   ├── api/
-│   │   │   └── routes.py
-│   │   └── admin/
-│   │       └── routes.py
-│   ├── templates/               # Jinja2 templates
-│   │   ├── base.html
-│   │   ├── pages/
-│   │   ├── auth/
-│   │   └── admin/
-│   └── static/                 # Static assets
-│       ├── css/
-│       │   ├── variables.css
-│       │   ├── base.css
-│       │   ├── components.css
-│       │   ├── animations.css
-│       │   └── pages.css
-│       └── js/
-│           ├── main.js
-│           ├── api.js
-│           └── transitions.js
-├── seeds/
-│   └── load_sample_data.py     # Sample data script
-├── tests/                      # Test files
-├── migrations/                 # Database migrations
-├── requirements.txt            # Python dependencies
-├── env.example                # Environment variables template
-└── README.md                  # This file
+flight_booking_clg/
+├─ app/
+│  ├─ __init__.py          # Flask app factory
+│  ├─ models/              # SQLAlchemy models
+│  ├─ blueprints/          # Flask blueprints (main, auth, api, admin)
+│  ├─ templates/           # Jinja2 templates
+│  └─ static/              # CSS, JS, images
+├─ seeds/                  # Sample data script
+├─ migrations/             # DB migrations
+├─ tests/                  # Test suite
+├─ requirements.txt
+├─ env.example
+└─ README.md               # This file
 ```
 
-## Database Schema
+---
 
-### Core Tables
-- **users**: User accounts and authentication
-- **airports**: Airport information with IATA codes
-- **flights**: Flight schedules and pricing
-- **seats**: Seat configuration and pricing modifiers
-- **bookings**: Booking records with PNR
-- **booking_flights**: Flight bookings junction table
-- **passengers**: Passenger information
-- **payments**: Payment records and status
-
-### Key Relationships
-- Users have many bookings
-- Flights have many seats and booking_flights
-- Bookings have many passengers and payments
-- Airports are origins/destinations for flights
-
-## API Endpoints
-
-### Authentication
-- `POST /api/auth/login` - User login
-- `POST /api/auth/signup` - User registration
-
-### Flights
-- `GET /api/flights/search` - Search flights
-- `GET /api/flights/:id` - Get flight details
-- `GET /api/flights/:id/seats` - Get flight seats
-
-### Bookings
-- `POST /api/bookings` - Create booking
-- `GET /api/bookings/:pnr` - Get booking by PNR
-
-### Payments
-- `POST /api/payments` - Process payment
-
-### Airports
-- `GET /api/airports` - Search airports
-
-## Design System
-
-### Colors
-- **Primary**: #6366F1 (Indigo 500)
-- **Accent**: #22D3EE (Cyan 400)
-- **Secondary**: #F97316 (Orange 500)
-- **Success**: #22C55E
-- **Warning**: #F59E0B
-- **Danger**: #EF4444
-
-### Typography
-- **Font Family**: Inter, system fonts
-- **Base Size**: 16px
-- **Scale**: Fluid typography for headings
-
-### Spacing
-- **Base Unit**: 0.25rem (4px)
-- **Scale**: 1, 2, 3, 4, 5, 6, 8, 10, 12, 16, 20, 24
-
-### Animations
-- **Page Transitions**: 300ms cubic-bezier(0.22, 1, 0.36, 1)
-- **Micro-interactions**: 150ms ease-out
-- **Reduced Motion**: Respects `prefers-reduced-motion`
-
-## Testing
-
-### Run Tests
+## 🚀 Running Tests
 ```bash
 # Run all tests
 pytest
 
-# Run with coverage
+# With coverage report
 pytest --cov=app
-
-# Run specific test file
-pytest tests/test_models.py
 ```
 
-### Test Structure
-- **Unit Tests**: Model validation, utility functions
-- **Integration Tests**: API endpoints, authentication flow
-- **End-to-End Tests**: Complete booking flow
+---
 
-## Deployment
+## 📦 Deployment (Production)
+1. Set `FLASK_ENV=production`.
+2. Use **Gunicorn** as the WSGI server.
+3. Configure **Nginx** as a reverse proxy with SSL.
+4. Set up a production‑grade MySQL instance.
+5. Enable monitoring and logging.
 
-### Production Setup
-1. Set `FLASK_ENV=production`
-2. Use a production WSGI server (Gunicorn)
-3. Configure reverse proxy (Nginx)
-4. Set up SSL certificates
-5. Configure production database
-6. Set up monitoring and logging
+---
 
-### Environment Variables
-```env
-FLASK_ENV=production
-SECRET_KEY=your-production-secret-key
-DATABASE_URL=mysql+pymysql://user:password@host:port/database
-MAIL_SERVER=your-smtp-server
-MAIL_USERNAME=your-email
-MAIL_PASSWORD=your-password
-```
+## 🤝 Contributing
+1. Fork the repository.
+2. Create a feature branch.
+3. Implement your changes and add tests.
+4. Ensure all tests pass.
+5. Open a pull request.
 
-## Sample Data
+---
 
-The application includes sample data:
-- **10 Airports**: Major international airports
-- **150+ Flights**: Flights for the next 30 days
-- **Test Users**: 
-  - john@example.com / password123
-  - jane@example.com / password123
-  - admin@example.com / password123 (admin)
+## 📜 License
+MIT License – see the `LICENSE` file for details.
 
-## Contributing
+---
 
-1. Fork the repository
-2. Create a feature branch
-3. Make your changes
-4. Add tests for new functionality
-5. Ensure all tests pass
-6. Submit a pull request
+## 📞 Support
+- Issues: Open a GitHub issue.
+- Email: support@flightbook.com
+- Docs: https://docs.flightbook.com
 
-## License
+---
 
-This project is licensed under the MIT License - see the LICENSE file for details.
+## 🗺️ Roadmap
+- Real‑time flight updates
+- Mobile app (React Native)
+- Advanced search filters
+- Loyalty program integration
+- Multi‑language support
+- Analytics dashboard
+- Redis caching & CDN integration
+- Database query optimization
+- Progressive Web App features
 
-## Support
+---
 
-For support and questions:
-- Create an issue in the repository
-- Contact: support@flightbook.com
-- Documentation: [docs.flightbook.com](https://docs.flightbook.com)
-
-## Roadmap
-
-### Upcoming Features
-- [ ] Real-time flight updates
-- [ ] Mobile app (React Native)
-- [ ] Advanced search filters
-- [ ] Loyalty program integration
-- [ ] Multi-language support
-- [ ] Advanced analytics dashboard
-
-### Performance Improvements
-- [ ] Redis caching
-- [ ] CDN integration
-- [ ] Database query optimization
-- [ ] Image optimization
-- [ ] Progressive Web App features
+*All major features (search enhancements, liquid‑glass theme, lint fixes, documentation) are now **complete**.*

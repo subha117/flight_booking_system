@@ -11,7 +11,7 @@ class Booking(db.Model):
     pnr = db.Column(db.String(8), unique=True, nullable=False, index=True)
     trip_type = db.Column(db.String(20), nullable=False)  # ONE_WAY, ROUND_TRIP
     total_price = db.Column(db.Float, nullable=False)
-    currency = db.Column(db.String(3), default='USD')
+    currency = db.Column(db.String(3), default='INR')
     status = db.Column(db.String(20), default='PENDING')  # PENDING, CONFIRMED, CANCELED
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
     

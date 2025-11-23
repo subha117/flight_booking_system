@@ -20,19 +20,19 @@ def create_sample_data():
     
     print("Creating sample data...")
     
-    # Create airports
+    # Create airports - Major Indian Airports
     airports_data = [
-        {"code": "LAX", "name": "Los Angeles International Airport", "city": "Los Angeles", "country": "USA", "timezone": "America/Los_Angeles"},
-        {"code": "SFO", "name": "San Francisco International Airport", "city": "San Francisco", "country": "USA", "timezone": "America/Los_Angeles"},
-        {"code": "JFK", "name": "John F. Kennedy International Airport", "city": "New York", "country": "USA", "timezone": "America/New_York"},
-        {"code": "ORD", "name": "O'Hare International Airport", "city": "Chicago", "country": "USA", "timezone": "America/Chicago"},
-        {"code": "LHR", "name": "London Heathrow Airport", "city": "London", "country": "UK", "timezone": "Europe/London"},
-        {"code": "CDG", "name": "Charles de Gaulle Airport", "city": "Paris", "country": "France", "timezone": "Europe/Paris"},
-        {"code": "DXB", "name": "Dubai International Airport", "city": "Dubai", "country": "UAE", "timezone": "Asia/Dubai"},
-        {"code": "NRT", "name": "Narita International Airport", "city": "Tokyo", "country": "Japan", "timezone": "Asia/Tokyo"},
-        {"code": "SIN", "name": "Singapore Changi Airport", "city": "Singapore", "country": "Singapore", "timezone": "Asia/Singapore"},
-        {"code": "SYD", "name": "Sydney Kingsford Smith Airport", "city": "Sydney", "country": "Australia", "timezone": "Australia/Sydney"},
-        {"code": "IND", "name": "Indira Gandhi International Airport", "city": "Delhi", "country": "India", "timezone": "Asia/Kolkata"},
+        {"code": "DEL", "name": "Indira Gandhi International Airport", "city": "New Delhi", "country": "India", "timezone": "Asia/Kolkata"},
+        {"code": "BOM", "name": "Chhatrapati Shivaji Maharaj International Airport", "city": "Mumbai", "country": "India", "timezone": "Asia/Kolkata"},
+        {"code": "BLR", "name": "Kempegowda International Airport", "city": "Bengaluru", "country": "India", "timezone": "Asia/Kolkata"},
+        {"code": "MAA", "name": "Chennai International Airport", "city": "Chennai", "country": "India", "timezone": "Asia/Kolkata"},
+        {"code": "CCU", "name": "Netaji Subhash Chandra Bose International Airport", "city": "Kolkata", "country": "India", "timezone": "Asia/Kolkata"},
+        {"code": "HYD", "name": "Rajiv Gandhi International Airport", "city": "Hyderabad", "country": "India", "timezone": "Asia/Kolkata"},
+        {"code": "COK", "name": "Cochin International Airport", "city": "Kochi", "country": "India", "timezone": "Asia/Kolkata"},
+        {"code": "AMD", "name": "Sardar Vallabhbhai Patel International Airport", "city": "Ahmedabad", "country": "India", "timezone": "Asia/Kolkata"},
+        {"code": "GOI", "name": "Dabolim Airport", "city": "Goa", "country": "India", "timezone": "Asia/Kolkata"},
+        {"code": "PNQ", "name": "Pune Airport", "city": "Pune", "country": "India", "timezone": "Asia/Kolkata"},
+        {"code": "JAI", "name": "Jaipur International Airport", "city": "Jaipur", "country": "India", "timezone": "Asia/Kolkata"},
     ]
     
     airports = []
@@ -46,10 +46,9 @@ def create_sample_data():
     
     # Create users
     users_data = [
-        {"name": "John Doe", "email": "john@example.com", "phone": "+919382411854", "role": "user"},
-        {"name": "Jane Smith", "email": "jane@example.com", "phone": "+919382411855", "role": "user"},
-        {"name": "Admin User", "email": "admin@example.com", "phone": "+919382411856", "role": "admin"},
-            
+        {"name": "Rahul Sharma", "email": "rahul@example.com", "phone": "+919876543210", "role": "user"},
+        {"name": "Priya Patel", "email": "priya@example.com", "phone": "+919876543211", "role": "user"},
+        {"name": "Admin User", "email": "admin@example.com", "phone": "+919876543212", "role": "admin"},
     ]
     
     users = []
@@ -63,8 +62,8 @@ def create_sample_data():
     print(f"Created {len(users)} users")
     
     # Create flights
-    airlines = ["American Airlines", "Delta Air Lines", "United Airlines", "Southwest Airlines", "JetBlue Airways","SpiceJet","IndiGo","Air India"]
-    aircraft_types = ["Boeing 737", "Boeing 777", "Airbus A320", "Airbus A350", "Boeing 787", "Airbus A380", "Boeing 747", "Embraer E190", "Bombardier CRJ900"]
+    airlines = ["IndiGo", "Air India", "Vistara", "SpiceJet", "Air India Express", "Akasa Air"]
+    aircraft_types = ["Airbus A320neo", "Boeing 737 MAX", "Airbus A321neo", "Boeing 787 Dreamliner", "Airbus A350"]
     
     flights = []
     base_time = datetime.now().replace(hour=6, minute=0, second=0, microsecond=0)
@@ -73,8 +72,8 @@ def create_sample_data():
     for day in range(30):
         current_date = base_time + timedelta(days=day)
         
-        # Create 3-5 flights per day
-        num_flights = random.randint(3, 5)
+        # Create 5-8 flights per day
+        num_flights = random.randint(5, 8)
         
         for flight_num in range(num_flights):
             # Random origin and destination
@@ -86,22 +85,22 @@ def create_sample_data():
             depart_minute = random.choice([0, 15, 30, 45])
             depart_time = current_date.replace(hour=depart_hour, minute=depart_minute)
             
-            # Random duration (1-12 hours)
-            duration_hours = random.randint(1, 12)
+            # Random duration (1-4 hours for domestic)
+            duration_hours = random.randint(1, 3)
             duration_minutes = random.randint(0, 59)
             duration_total = duration_hours * 60 + duration_minutes
             
             arrive_time = depart_time + timedelta(minutes=duration_total)
             
-            # Random pricing
-            base_price = random.randint(200, 1500)
+            # Random pricing (INR)
+            base_price = random.randint(3000, 15000)
             
             # Random aircraft and airline
             aircraft = random.choice(aircraft_types)
             airline = random.choice(airlines)
             
             # Random seat count
-            seats_total = random.choice([120, 150, 180, 200, 250, 300])
+            seats_total = random.choice([180, 186, 220, 250])
             seats_available = random.randint(10, seats_total)
             
             flight = Flight(
@@ -114,7 +113,7 @@ def create_sample_data():
                 duration_min=duration_total,
                 aircraft=aircraft,
                 base_price=base_price,
-                currency="USD",
+                currency="INR",
                 status="scheduled",
                 seats_total=seats_total,
                 seats_available=seats_available
@@ -134,8 +133,9 @@ def create_sample_data():
         seats_per_row = 6
         total_rows = flight.seats_total // seats_per_row
         
-        # Business class (first 3 rows)
-        business_rows = min(3, total_rows)
+        # Business class (first 2 rows - rare for domestic LCC but adding for variety)
+        business_rows = 2 if flight.airline in ["Air India", "Vistara"] else 0
+        
         for row in range(1, business_rows + 1):
             for letter in seat_letters:
                 seat = Seat(
@@ -145,7 +145,7 @@ def create_sample_data():
                     is_window=letter in ['A', 'F'],
                     is_aisle=letter in ['C', 'D'],
                     is_exit_row=False,
-                    price_modifier=50.0,
+                    price_modifier=2500.0,
                     is_available=random.choice([True, True, True, False])  # 75% available
                 )
                 db.session.add(seat)
@@ -154,8 +154,8 @@ def create_sample_data():
         # Economy class (remaining rows)
         for row in range(business_rows + 1, total_rows + 1):
             for letter in seat_letters:
-                is_exit_row = row in [total_rows - 2, total_rows - 1]  # Last 2 rows are exit rows
-                price_modifier = 25.0 if is_exit_row else 0.0
+                is_exit_row = row in [12, 13]  # Typical exit rows
+                price_modifier = 500.0 if is_exit_row else 0.0
                 
                 seat = Seat(
                     flight_id=flight.id,
@@ -184,8 +184,8 @@ def create_sample_data():
             user_id=user.id,
             pnr=Booking.generate_pnr(),
             trip_type="ONE_WAY",
-            total_price=flight.base_price + random.randint(0, 100),
-            currency="USD",
+            total_price=flight.base_price + random.randint(0, 500),
+            currency="INR",
             status=random.choice(["CONFIRMED", "PENDING"]),
             created_at=datetime.now() - timedelta(days=random.randint(1, 10))
         )
@@ -211,7 +211,7 @@ def create_sample_data():
             dob=datetime.now().date() - timedelta(days=random.randint(18*365, 65*365)),
             gender=random.choice(["M", "F"]),
             passport_no=f"P{random.randint(100000000, 999999999)}",
-            nationality="USA"
+            nationality="Indian"
         )
         
         db.session.add(passenger)
@@ -220,9 +220,9 @@ def create_sample_data():
         if booking.status == "CONFIRMED":
             payment = Payment(
                 booking_id=booking.id,
-                method="MOCK",
+                method="UPI",
                 amount=booking.total_price,
-                currency="USD",
+                currency="INR",
                 status="SUCCESS",
                 txn_ref=f"TXN{random.randint(100000000, 999999999)}"
             )
@@ -235,8 +235,8 @@ def create_sample_data():
     
     print("\nSample data created successfully!")
     print("\nTest users:")
-    print("- john@example.com / password123")
-    print("- jane@example.com / password123")
+    print("- rahul@example.com / password123")
+    print("- priya@example.com / password123")
     print("- admin@example.com / password123 (admin user)")
     print("\nSample PNRs:")
     for booking in sample_bookings:

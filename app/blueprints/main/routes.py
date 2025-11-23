@@ -64,3 +64,19 @@ def dashboard():
 def upcoming_flights():
     """Upcoming flights page"""
     return render_template('pages/upcoming_flights.html')
+
+@bp.route('/profile', methods=['GET', 'POST'])
+@login_required
+def profile():
+    """User profile page"""
+    if request.method == 'POST':
+        current_user.name = request.form.get('name')
+        current_user.email = request.form.get('email')
+        current_user.phone = request.form.get('phone')
+        
+        db.session.commit()
+        flash('Profile updated successfully!', 'success')
+        return redirect(url_for('main.profile'))
+    
+    return render_template('pages/profile.html')
+
