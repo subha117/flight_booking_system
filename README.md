@@ -140,6 +140,9 @@ MIT License – see the `LICENSE` file for details.
 - Database query optimization
 - Progressive Web App features
 
+  **CREATED BY- "SUBHHADWIP GHOSH"
+  
+
 ---
 
 *All major features (search enhancements, liquid‑glass theme, lint fixes, documentation) are now **complete**.*
